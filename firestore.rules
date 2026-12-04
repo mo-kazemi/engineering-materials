@@ -1,0 +1,95 @@
+rules_version = '2';
+// ENGR 220 Engineering Materials course site (three sections).
+// Paste into Firebase console → Databases & Storage → Firestore → Rules → Publish.
+// Instructor: dr.moe.kazemi@gmail.com (UID also in js/config.js).
+// Instructor account UID (must match INSTRUCTOR_UID in js/config.js).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isInstructor() { return signedIn() && request.auth.uid == 'Bzbr8gkblVd0HhIGFlTIRKWdmXi2'; }
+
+    // nickname -> uid. Anyone signed in can check if a nickname is taken;
+    // a student can claim a free nickname once, for their own account.
+    match /nicknames/{nick} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && nick.matches('^[a-z0-9_]{3,16}$')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if isInstructor();
+    }
+
+    // Each student's profile: the nickname they claimed and their section ("01", "02" or "03").
+    // Students set the section once at sign-up; only the instructor can change it.
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isInstructor());
+      allow list: if isInstructor();
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nick', 'sec', 'created'])
+        && request.resource.data.sec in ['01', '02', '03']
+        && get(/databases/$(database)/documents/nicknames/$(request.resource.data.nick)).data.uid == uid;
+      allow update, delete: if isInstructor();
+    }
+
+    // Poll phases and exit-ticket open/closed: instructor writes, class reads.
+    match /state/{sid} {
+      allow read: if signedIn();
+      allow write: if isInstructor();
+    }
+
+    // Class totals, revealed answers, session top 5 (per section run, e.g. results/S7-02),
+    // and the per-section semester boards (board/sec-01): instructor writes, class reads.
+    match /results/{sid} {
+      allow read: if signedIn();
+      allow write: if isInstructor();
+    }
+    match /board/{doc} {
+      allow read: if signedIn();
+      allow write: if isInstructor();
+    }
+
+    // Homework: release flags are public; a set's text and its answers can be read
+    // only after the instructor releases them.
+    match /hwstate/{doc} {
+      allow read: if true;
+      allow write: if isInstructor();
+    }
+    match /homework/{hw} {
+      allow read: if isInstructor()
+        || get(/databases/$(database)/documents/hwstate/main).data.get(hw, {}).get('released', false) == true;
+      allow write: if isInstructor();
+    }
+    match /hwsol/{hw} {
+      allow read: if isInstructor()
+        || get(/databases/$(database)/documents/hwstate/main).data.get(hw, {}).get('sol', false) == true;
+      allow write: if isInstructor();
+    }
+
+    // Answer keys: instructor only.
+    match /keys/{sid} {
+      allow read, write: if isInstructor();
+    }
+
+    // Each student's own score and rank: that student and the instructor.
+    match /scores/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isInstructor());
+      allow list, write: if isInstructor();
+    }
+
+    // Responses: document id is "<session>-<section>__<uid>", e.g. "S7-02__abc123".
+    // A student reads and writes only their own, and only in their own section; the instructor reads all.
+    match /responses/{rid} {
+      allow get: if signedIn() && (rid.split('__')[1] == request.auth.uid || isInstructor());
+      allow list: if isInstructor();
+      allow create, update: if signedIn()
+        && rid.split('__')[1] == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.sid == rid.split('__')[0]
+        && rid.split('__')[0].matches('^S[0-9]+-0[1-3]$')
+        && request.resource.data.sec == rid.split('__')[0].split('-')[1]
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.sec == request.resource.data.sec
+        && request.resource.data.keys().hasOnly(['uid', 'nick', 'sid', 'sec', 'items', 'exit']);
+      allow delete: if isInstructor();
+    }
+  }
+}

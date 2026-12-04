@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bond-energy curve lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precise bench instrument for an engineering-materials class: calm, exact, inviting to poke.
+   IDEA: a lab instrument panel: live picture of the physics, labelled knobs, big readouts.
+   PICTURE: the physics drawn large (diagram, chart or animation) that responds to every knob.
+   COLOUR and TYPE: course deck palette: navy ink, warm paper, blue signal, orange accent; Space Grotesk + Inter.
+   LAYOUT: title band, then picture beside controls and readouts, then guided tasks; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#F7F6F2,#0F1B2D);--panel:light-dark(#FFFFFF,#16263D);--ink:light-dark(#13233A,#E8EDF4);--mute:light-dark(#5D6878,#9FB0C6);--line:light-dark(#D9DEE6,#2A3D58);--blue:light-dark(#1F5FA8,#7FB0EE);--orange:light-dark(#B8621A,#F0A35A);--teal:light-dark(#2E8B7A,#6FD1BE);--warn:light-dark(#A8322A,#FF8A80);--soft:light-dark(#ECF1F8,#1C304C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px)}h2{font-size:22px}h3{font-size:17px}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.top{background:#13233A;color:#F2F1EC;padding-bottom:22px}
+.top .tag{font-size:14px;color:#BFD0E4;margin:0 0 8px}
+.top p.lead{max-width:70ch;margin:10px 0 0;color:#DCE5F0}
+.wrap{max-width:1240px;margin:0 auto}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig{position:relative;min-height:380px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:grid;gap:14px}
+.knob label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.knob output{font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+select,button,input[type=number]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}.presets button{font-size:14px;min-height:40px}
+.presets button[aria-pressed=true]{background:var(--blue);color:var(--panel);border-color:var(--blue)}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.read{background:var(--soft);border-radius:10px;padding:10px 12px}
+.read b{display:block;font:700 clamp(22px,3vw,28px)/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+.read.big{grid-column:1/-1}.read.big b{font-size:clamp(28px,4vw,38px)}
+.verdict{border-radius:10px;padding:12px 14px;font-weight:600}
+.ok{background:light-dark(#E3F2EE,#173A36);color:var(--teal)}.bad{background:light-dark(#F8E3E1,#3D1F1E);color:var(--warn)}.mid{background:light-dark(#FBEBDC,#3A2A18);color:var(--orange)}
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tasks .card p{margin:8px 0 0}.tasks ol{margin:8px 0 0;padding-left:20px}
+.step{font-size:13px;font-weight:700;color:var(--orange);text-transform:none}
+.note{font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+footer{font-size:14px;color:var(--mute)}
+svg text{font-family:Inter,sans-serif}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.tasks{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+</style><style>#plot svg{width:100%;height:auto;display:block}
+table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp td,table.cmp th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}table.cmp th{color:var(--mute);font-weight:600;font-size:12px;letter-spacing:.3px}table.cmp td:first-child,table.cmp th:first-child{text-align:left}
+table.cmp tr.cur td{background:var(--soft);font-weight:600}</style></head><body>
+<header class="band top"><div class="wrap"><p class="tag">ENGR 220 Engineering Materials · Widget 2 · S2, S12</p><h1>Bond-energy curve lab: why some metals melt hot, stay stiff and barely expand</h1><p class="lead">Two neighbouring atoms sit at the bottom of an energy well. The depth of the well sets how hard they are to pull apart (melting point); its curvature sets how stiff the bond is (Young's modulus); its lopsided shape makes atoms drift apart as they vibrate harder (thermal expansion). Change the well and watch all three.</p></div></header>
+<main class="band"><div class="wrap main">
+<div class="card"><h2>Energy and force between two atoms</h2><div id="plot"></div>
+<div class="legend"><span><i style="background:var(--blue)"></i>Bond energy U(r)</span><span><i style="background:var(--orange)"></i>Force F(r) = −dU/dr</span><span><i style="background:var(--teal)"></i>Vibration range and mean spacing at temperature T</span></div></div>
+<div class="ctrl">
+<div class="card ctrl"><h2>The bond</h2>
+<div class="presets" id="pre"></div>
+<div class="knob"><label for="D">Well depth D (bond energy) <output data-u=" eV" data-d="3"></output></label><input id="D" type="range" min="0.05" max="1.2" step="0.005" value="0.2703"></div>
+<div class="knob"><label for="a">Well narrowness a <output data-u=" 1/Å" data-d="3"></output></label><input id="a" type="range" min="0.5" max="2.0" step="0.005" value="1.1646"></div>
+<div class="knob"><label for="r0">Equilibrium spacing r₀ <output data-u=" Å" data-d="3"></output></label><input id="r0" type="range" min="2.4" max="5.5" step="0.005" value="3.253"></div>
+<div class="knob"><label for="T">Temperature T <output data-u=" K" data-d="0"></output></label><input id="T" type="range" min="0" max="3000" step="10" value="300"></div>
+</div>
+<div class="card"><h2>What this bond predicts</h2><div class="reads" id="reads"></div><p class="note" id="msg" style="margin:10px 0 0"></p></div>
+</div></div></main>
+<section class="band" style="padding-top:0"><div class="wrap"><div class="card"><h2>All presets side by side</h2><p class="note">Model numbers come from the curve alone; measured values are handbook data for the bulk metal. The single-bond model misses the absolute values, often by a factor of 2–3 (a real atom has 8–12 neighbours, not one), but it ranks the metals almost exactly as the measurements do. A dash means the model bond is already close to breaking at 300 K (sodium melts at 98 °C).</p><div style="overflow-x:auto"><table class="cmp" id="cmp"></table></div></div></div></section>
+<section class="band" style="padding-top:0"><div class="wrap tasks">
+<div class="card"><p class="step">Predict</p><h3>Guess first</h3><p>Make the well deeper but keep its shape (raise D only). Does thermal expansion go up, go down or stay the same?</p></div>
+<div class="card"><p class="step">Explore</p><h3>Find out</h3><ol><li>Pick <b>Aluminum</b>, set T = 300 K. Raise D only. Watch the model expansion coefficient α.</li><li>Pick <b>Tungsten</b>, then <b>Lead</b>. Rank them by melting point, stiffness and expansion. Does the model rank them like the measured data?</li><li>Slide T from 0 to 2000 K for Lead. Why does the mean spacing (teal dot) move right instead of staying at r₀?</li><li>Raise a only. What happens to stiffness? To expansion?</li></ol></div>
+<div class="card"><p class="step">Explain</p><h3>One sentence each</h3><p>Why do high-melting metals tend to have low thermal expansion? Which feature of the curve sets Young's modulus?</p></div>
+</div></section>
+<footer class="band"><div class="wrap">Morse potential U(r) = D[(1 − e<sup>−a(r−r₀)</sup>)² − 1] with parameters for cubic metals from L. A. Girifalco and V. G. Weizer, <i>Physical Review</i> 114, 687 (1959). Bond stiffness k = U″(r₀) = 2Da²; modulus estimate E ≈ k/r₀. Mean spacing ⟨r⟩ at temperature T is the classical Boltzmann average over the well; model α = (1/r₀)·d⟨r⟩/dT. Measured T<sub>m</sub>, E and α at room temperature are rounded handbook values (CRC Handbook of Chemistry and Physics). Above kT ≈ 0.3 D the widget reports that the bond is about to break: for these metals that happens close to the real melting point.</footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=1)=>Number.isFinite(x)?x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color||'#888';};
+const kB=8.617333e-5, eVJ=1.602176634e-19;
+// name, D eV, a 1/A, r0 A, Tm C, E GPa, alpha 1e-6/K
+const P={Sodium:[0.0633,0.5899,5.336,98,10,71],Lead:[0.2348,1.1836,3.733,327,16,28.9],Aluminum:[0.2703,1.1646,3.253,660,70,23.1],Copper:[0.3429,1.3588,2.866,1085,120,16.5],Nickel:[0.4205,1.4199,2.780,1455,200,13.4],Iron:[0.4174,1.3885,2.845,1538,211,11.8],Tungsten:[0.9906,1.4116,3.032,3422,411,4.5]};
+let cur='Aluminum';
+const U=(r,D,a,r0)=>D*((1-Math.exp(-a*(r-r0)))**2-1);
+const Fo=(r,D,a,r0)=>{const e=Math.exp(-a*(r-r0));return -2*D*a*(1-e)*e;}; // F=-dU/dr  (eV/A)
+function mean(D,a,r0,T){ if(T<=0)return r0; const kt=kB*T; // integrate where U < -D + 12kT  (bounded well)
+  if(kt>0.3*D) return NaN;   // vibration energy near the melting point (kT about 0.3 D for these metals)
+  let lo, hi; const N=4000; let s=0,w=0;
+  const cap=-D+Math.min(10*kt,0.95*D); const x1=-Math.log(1+Math.sqrt((cap+D)/D))/a+r0, x2=-Math.log(1-Math.sqrt((cap+D)/D))/a+r0;
+  lo=x1; hi=x2; for(let i=0;i<=N;i++){const r=lo+(hi-lo)*i/N;const b=Math.exp(-(U(r,D,a,r0)+D)/kt);s+=r*b;w+=b;} return s/w; }
+function vib(D,a,r0,T){const kt=kB*T;if(T<=0||kt>=D)return null;const e=Math.sqrt(kt/D);return [r0-Math.log(1+e)/a, r0-Math.log(1-e)/a];}
+function model(D,a,r0,T){const k=2*D*a*a*eVJ/1e-20; const E=k/(r0*1e-10)/1e9; const Tm=Math.max(T,1); const dT=10; const m1=mean(D,a,r0,Tm),m2=mean(D,a,r0,Tm+dT); const al=(m2-m1)/dT/r0; return {k,E,al};}
+function bindKnobs(){document.querySelectorAll('.knob input').forEach(e=>{const o=e.parentElement.querySelector('output');const sh=()=>o.textContent=f(+e.value,+o.dataset.d)+o.dataset.u;sh();e.addEventListener('input',()=>{sh();if(e.id!=='T'){cur=null;pre();}draw();});});}
+function pre(){$('pre').innerHTML=Object.keys(P).map(k=>`<button type="button" data-p="${k}" aria-pressed="${k===cur}">${k}</button>`).join('');
+  $('pre').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=b.dataset.p;const [D,a,r0]=P[cur];set('D',D);set('a',a);set('r0',r0);pre();draw();});}
+function set(id,v){const e=$(id);e.value=v;const o=e.parentElement.querySelector('output');o.textContent=f(+e.value,+o.dataset.d)+o.dataset.u;}
+function draw(){
+  const D=+$('D').value,a=+$('a').value,r0=+$('r0').value,T=+$('T').value;
+  const W=720,H=440,ml=60,mr=60,mt=20,mb=46;
+  const rmin=2.0,rmax=7.0, umin=-1.25,umax=0.8, fmax=1.6;
+  const X=r=>ml+(r-rmin)/(rmax-rmin)*(W-ml-mr), Y=u=>mt+(umax-u)/(umax-umin)*(H-mt-mb), YF=F=>mt+(fmax-F)/(2*fmax)*(H-mt-mb);
+  const ink=css('--ink'),mute=css('--mute'),line=css('--line'),blue=css('--blue'),org=css('--orange'),teal=css('--teal');
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bond energy and force against atom spacing">`;
+  for(let r=2;r<=7;r++){s+=`<line x1="${X(r)}" x2="${X(r)}" y1="${mt}" y2="${H-mb}" stroke="${line}"/><text x="${X(r)}" y="${H-mb+18}" font-size="12" fill="${mute}" text-anchor="middle">${r}</text>`;}
+  for(let u=-1.2;u<=0.81;u+=0.4){const y=Y(u);s+=`<line x1="${ml}" x2="${W-mr}" y1="${y}" y2="${y}" stroke="${line}" stroke-width="${Math.abs(u)<1e-9?1.6:0.6}"/><text x="${ml-6}" y="${y+4}" font-size="12" fill="${blue}" text-anchor="end">${u.toFixed(1)}</text>`;}
+  for(const F of [-1.5,-1,-0.5,0.5,1,1.5]) s+=`<text x="${W-mr+6}" y="${YF(F)+4}" font-size="12" fill="${org}">${F}</text>`;
+  s+=`<text x="${(ml+W-mr)/2}" y="${H-8}" font-size="13" fill="${ink}" text-anchor="middle">Atom spacing r (Å)</text>`;
+  s+=`<text transform="translate(14 ${(H-mb+mt)/2}) rotate(-90)" font-size="13" fill="${blue}" text-anchor="middle">Energy U (eV)</text>`;
+  s+=`<text transform="translate(${W-10} ${(H-mb+mt)/2}) rotate(90)" font-size="13" fill="${org}" text-anchor="middle">Force F (eV/Å; 1 eV/Å = 1.6 nN)</text>`;
+  s+=`<clipPath id="c"><rect x="${ml}" y="${mt}" width="${W-ml-mr}" height="${H-mt-mb}"/></clipPath><g clip-path="url(#c)">`;
+  let pu='',pf='';for(let i=0;i<=500;i++){const r=rmin+(rmax-rmin)*i/500;pu+=`${X(r)},${Y(Math.min(U(r,D,a,r0),umax+1))} `;pf+=`${X(r)},${YF(Math.max(-fmax*1.2,Math.min(fmax*1.2,Fo(r,D,a,r0))))} `;}
+  s+=`<polyline points="${pf}" fill="none" stroke="${org}" stroke-width="2"/><polyline points="${pu}" fill="none" stroke="${blue}" stroke-width="3"/>`;
+  // depth marker
+  s+=`<line x1="${X(r0)}" x2="${X(r0)}" y1="${Y(0)}" y2="${Y(-D)}" stroke="${ink}" stroke-dasharray="4 4"/><text x="${X(r0)+6}" y="${Y(-D/2)}" font-size="13" fill="${ink}">D = ${f(D,3)} eV</text>`;
+  const v=vib(D,a,r0,T); const m=mean(D,a,r0,T);
+  if(v){const yv=Y(-D+kB*T);s+=`<line x1="${X(v[0])}" x2="${X(v[1])}" y1="${yv}" y2="${yv}" stroke="${teal}" stroke-width="4" stroke-linecap="round"/>`;}
+  if(Number.isFinite(m))s+=`<circle cx="${X(m)}" cy="${Y(-D+kB*T)}" r="7" fill="${teal}" stroke="#fff" stroke-width="2"/>`;
+  s+=`<circle cx="${X(r0)}" cy="${Y(-D)}" r="5" fill="${ink}"/>`;
+  s+='</g></svg>';$('plot').innerHTML=s;
+  const M=model(D,a,r0,Math.max(T,10)), Mrt=model(D,a,r0,300);
+  const reads=[[f(M.k,1),'Bond stiffness k = 2Da², N/m'],[f(M.E,0),'Modulus estimate E ≈ k/r₀, GPa'],[Number.isFinite(M.al)?f(M.al*1e6,1):'runs away','Model α at T, 10⁻⁶ per K'],[Number.isFinite(m)?f(m,3):'—','Mean spacing ⟨r⟩ at T, Å']];
+  $('reads').innerHTML=reads.map((r,i)=>`<div class="read"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');
+  const p=cur&&P[cur];
+  $('msg').innerHTML=p?`<b>${cur}, measured:</b> melts at ${p[3]} °C, E = ${p[4]} GPa, α = ${p[5]} × 10⁻⁶/K.`:'Custom well: no measured data.';
+  if(!Number.isFinite(m))$('msg').innerHTML+=' At this temperature the vibration is close to the well depth: the bond is about to break (the solid would have melted).';
+  // table
+  const rows=Object.entries(P).map(([k,[D1,a1,r1,Tm,E,al]])=>{const q=model(D1,a1,r1,300);return `<tr class="${k===cur?'cur':''}"><td>${k}</td><td>${f(D1,3)}</td><td>${Tm}</td><td>${f(q.E,0)}</td><td>${E}</td><td>${f(q.al*1e6,1)}</td><td>${al}</td></tr>`;}).join('');
+  $('cmp').innerHTML=`<tr><th>Metal</th><th>D, eV</th><th>Measured Tₘ, °C</th><th>Model E, GPa</th><th>Measured E, GPa</th><th>Model α, 10⁻⁶/K</th><th>Measured α, 10⁻⁶/K</th></tr>`+rows;
+}
+bindKnobs();pre();draw();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+}
+</script></body></html>

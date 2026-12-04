@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Material property chart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precise bench instrument for an engineering-materials class: calm, exact, inviting to poke.
+   IDEA: a lab instrument panel: live picture of the physics, labelled knobs, big readouts.
+   PICTURE: the physics drawn large (diagram, chart or animation) that responds to every knob.
+   COLOUR and TYPE: course deck palette: navy ink, warm paper, blue signal, orange accent; Space Grotesk + Inter.
+   LAYOUT: title band, then picture beside controls and readouts, then guided tasks; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#F7F6F2,#0F1B2D);--panel:light-dark(#FFFFFF,#16263D);--ink:light-dark(#13233A,#E8EDF4);--mute:light-dark(#5D6878,#9FB0C6);--line:light-dark(#D9DEE6,#2A3D58);--blue:light-dark(#1F5FA8,#7FB0EE);--orange:light-dark(#B8621A,#F0A35A);--teal:light-dark(#2E8B7A,#6FD1BE);--warn:light-dark(#A8322A,#FF8A80);--soft:light-dark(#ECF1F8,#1C304C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px)}h2{font-size:22px}h3{font-size:17px}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.top{background:#13233A;color:#F2F1EC;padding-bottom:22px}
+.top .tag{font-size:14px;color:#BFD0E4;margin:0 0 8px}
+.top p.lead{max-width:70ch;margin:10px 0 0;color:#DCE5F0}
+.wrap{max-width:1240px;margin:0 auto}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig{position:relative;min-height:380px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:grid;gap:14px}
+.knob label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.knob output{font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+select,button,input[type=number]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}.presets button{font-size:14px;min-height:40px}
+.presets button[aria-pressed=true]{background:var(--blue);color:var(--panel);border-color:var(--blue)}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.read{background:var(--soft);border-radius:10px;padding:10px 12px}
+.read b{display:block;font:700 clamp(22px,3vw,28px)/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+.read.big{grid-column:1/-1}.read.big b{font-size:clamp(28px,4vw,38px)}
+.verdict{border-radius:10px;padding:12px 14px;font-weight:600}
+.ok{background:light-dark(#E3F2EE,#173A36);color:var(--teal)}.bad{background:light-dark(#F8E3E1,#3D1F1E);color:var(--warn)}.mid{background:light-dark(#FBEBDC,#3A2A18);color:var(--orange)}
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tasks .card p{margin:8px 0 0}.tasks ol{margin:8px 0 0;padding-left:20px}
+.step{font-size:13px;font-weight:700;color:var(--orange);text-transform:none}
+.note{font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+footer{font-size:14px;color:var(--mute)}
+svg text{font-family:Inter,sans-serif}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.tasks{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+</style><style>
+.fam{display:flex;flex-wrap:wrap;gap:6px}.fam button{font-size:13px;min-height:36px;padding:0 10px}
+.fam button[aria-pressed=false]{opacity:.45}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+table.rank{width:100%;border-collapse:collapse;font-size:14px}table.rank td,table.rank th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}table.rank th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+table.rank td.n{text-align:right;font-variant-numeric:tabular-nums}
+#chart svg{touch-action:manipulation;width:100%;height:auto;display:block}
+.pt{cursor:pointer}
+</style></head><body>
+<header class="band top"><div class="wrap"><p class="tag">ENGR 220 Engineering Materials · Widget 1 · S1, S11, S40</p><h1>Material property chart: stiffness, strength and weight</h1><p class="lead">Every dot is a real engineering material. Switch the chart between stiffness and strength against density, then lay a selection line on it: materials above the line beat those below for the job you pick. Tap a dot for its numbers.</p></div></header>
+<main class="band"><div class="wrap main">
+<div class="card"><h2 id="ctitle">Young's modulus vs density</h2><div id="chart"></div>
+<div class="legend" id="legend"></div></div>
+<div class="ctrl">
+<div class="card ctrl"><h2>The chart</h2>
+<div class="seg" id="yax"><button type="button" data-y="E" aria-pressed="true">Stiffness E</button><button type="button" data-y="S" aria-pressed="false">Strength</button></div>
+<div class="fam" id="fams"></div>
+<h3 style="margin-top:6px">Selection line: the job</h3>
+<div class="presets" id="jobs"></div>
+<div class="knob"><label for="pos">Slide the line <output id="posout"></output></label><input id="pos" type="range" min="0" max="100" step="0.5" value="50"></div>
+</div>
+<div class="card"><h2>Best for this job</h2><p class="note" id="jobnote" style="margin:0 0 8px"></p><table class="rank" id="rank"></table></div>
+<div class="card" id="pick"><h2>Tap a dot</h2><p class="note" style="margin:0">Its values appear here.</p></div>
+</div></div></main>
+<section class="band" style="padding-top:0"><div class="wrap tasks">
+<div class="card"><p class="step">Predict</p><h3>Guess first</h3><p>A bicycle handlebar is a beam: it must not bend too much, and it should be light. Which makes the lightest stiff beam: steel, aluminum alloy or titanium alloy? Does wood belong in the race?</p></div>
+<div class="card"><p class="step">Explore</p><h3>Find out</h3><ol><li>Pick <b>Tie rod (tension)</b>. Slide the line until steel, aluminum and titanium sit on it. What do you notice?</li><li>Pick <b>Beam (bending)</b>. Which of the three metals is now best? Where are CFRP and spruce?</li><li>Switch to <b>Strength</b> with the <b>Strong, light tie</b> line. Which family leads now?</li><li>Hide everything but polymers and metals. Why do plastic parts need ribs?</li></ol></div>
+<div class="card"><p class="step">Explain</p><h3>One sentence each</h3><p>Why does the best material change when the same part is pulled instead of bent? Why is price per kilogram the wrong way to compare materials?</p></div>
+</div></section>
+<footer class="band"><div class="wrap">Typical room-temperature values, rounded from supplier data sheets (MatWeb) and M. F. Ashby, <i>Materials Selection in Mechanical Design</i>, 5th ed. (2017). Strength is yield strength for metals and polymers, tensile strength for elastomers, ceramics, glass, composites, wood and bone, and compressive strength for concrete. Real grades vary widely: use a data sheet for design. Line slopes: tie E/ρ (slope 1), beam E<sup>1/2</sup>/ρ (slope 2), panel E<sup>1/3</sup>/ρ (slope 3); strength indices σ/ρ, σ<sup>2/3</sup>/ρ.</footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color||'#888';};
+const F={metal:['Metals','#1F5FA8'],ceramic:['Ceramics and glass','#B8621A'],polymer:['Polymers','#2E8B7A'],elastomer:['Elastomers','#8E5BB5'],composite:['Composites','#C0392B'],natural:['Natural materials','#7A6A2E'],foam:['Foams','#6B7686']};
+// name, family, E (GPa), density (Mg/m3), strength (MPa), note
+const D=[
+['Carbon steel 1020','metal',200,7.85,350,'Hot-rolled; bridges, frames, bolts'],
+['Stainless steel 304','metal',193,8.0,215,'Annealed; sinks, food equipment'],
+['Gray cast iron','metal',110,7.2,200,'Tensile strength; engine blocks, brake rotors'],
+['Aluminum 6061-T6','metal',68.9,2.70,276,'Bike frames, extrusions'],
+['Aluminum 7075-T6','metal',71.7,2.81,503,'Aircraft structure'],
+['Titanium Ti-6Al-4V','metal',114,4.43,880,'Jet-engine fan discs, implants'],
+['Magnesium AZ31B','metal',45,1.77,200,'Laptop cases, car seat frames'],
+['Copper (annealed)','metal',117,8.96,70,'Wire, heat exchangers'],
+['Nickel superalloy 718','metal',200,8.19,1030,'Turbine discs'],
+['Tungsten','metal',411,19.3,750,'Filaments, X-ray targets'],
+['Lead','metal',16,11.34,10,'Batteries, radiation shielding'],
+['Alumina (Al2O3)','ceramic',370,3.95,300,'Spark-plug insulators, cutting inserts'],
+['Silicon carbide','ceramic',410,3.15,400,'Brake discs, armor, abrasives'],
+['Tungsten carbide (WC-Co)','ceramic',600,15.6,1500,'Cutting tools, drill bits'],
+['Soda-lime glass','ceramic',70,2.5,45,'Windows, bottles'],
+['Borosilicate glass','ceramic',63,2.23,40,'Lab glassware, cookware'],
+['Concrete','ceramic',30,2.4,30,'Compressive strength; buildings, roads'],
+['HDPE','polymer',1.0,0.95,26,'Milk jugs, pipe'],
+['LDPE','polymer',0.25,0.92,10,'Films, squeeze bottles'],
+['Polypropylene (PP)','polymer',1.5,0.905,33,'Living hinges, car bumpers'],
+['PVC (rigid)','polymer',3.0,1.40,45,'Pipe, window frames'],
+['Polystyrene (PS)','polymer',3.2,1.05,40,'Cups, packaging'],
+['Acrylic (PMMA)','polymer',3.0,1.18,65,'Light covers, windows'],
+['Nylon 6,6','polymer',2.8,1.14,75,'Gears, zip ties'],
+['Polycarbonate (PC)','polymer',2.4,1.20,62,'Safety glasses, helmets'],
+['Epoxy','polymer',3.0,1.2,60,'Adhesives, composite matrix'],
+['PEEK','polymer',3.6,1.30,95,'High-temperature bearings, implants'],
+['Natural rubber','elastomer',0.0015,0.93,20,'Tires, seals'],
+['Silicone rubber','elastomer',0.005,1.1,7,'Gaskets, bakeware'],
+['CFRP, quasi-isotropic','composite',70,1.55,600,'Aircraft skins, bike frames'],
+['CFRP, along the fibres','composite',140,1.6,1500,'Spars, tubes loaded along their axis'],
+['GFRP, quasi-isotropic','composite',20,1.9,250,'Boat hulls, ladders'],
+['Spruce (along grain)','natural',10,0.45,60,'Aircraft spars, guitar tops'],
+['Oak (along grain)','natural',12,0.70,90,'Furniture, flooring'],
+['Bamboo','natural',18,0.70,150,'Scaffolding, bike frames'],
+['Cortical bone','natural',18,1.9,130,'Femur'],
+['Rigid PU foam','foam',0.01,0.05,0.5,'Insulation panels'],
+['Aluminum foam','foam',1.0,0.30,3,'Crash absorbers'],
+];
+const on={};Object.keys(F).forEach(k=>on[k]=true);
+let Y='E';
+const JOBS={E:[
+  {id:'tie',name:'Tie rod (tension)',n:1,lab:'E/ρ',note:'Stiff, light rod pulled along its length: maximize E/ρ (line slope 1).'},
+  {id:'beam',name:'Beam (bending)',n:2,lab:'E^½/ρ',note:'Stiff, light beam or tube in bending: maximize E^½/ρ (slope 2).'},
+  {id:'panel',name:'Panel (plate)',n:3,lab:'E^⅓/ρ',note:'Stiff, light flat panel: maximize E^⅓/ρ (slope 3).'}],
+ S:[
+  {id:'stie',name:'Strong, light tie',n:1,lab:'σ/ρ',note:'Strong, light rod in tension: maximize σ/ρ (slope 1).'},
+  {id:'sbeam',name:'Strong, light beam',n:1.5,lab:'σ^⅔/ρ',note:'Strong, light beam in bending: maximize σ^⅔/ρ (slope 1.5).'}]};
+let job=JOBS.E[0];
+const W=720,H=520,ml=64,mr=18,mt=16,mb=52;
+const X0=Math.log10(0.03),X1=Math.log10(40);
+const rng={E:[Math.log10(0.0005),Math.log10(2000)],S:[Math.log10(0.2),Math.log10(5000)]};
+const xp=r=>ml+(Math.log10(r)-X0)/(X1-X0)*(W-ml-mr);
+const yp=v=>{const [a,b]=rng[Y];return H-mb-(Math.log10(v)-a)/(b-a)*(H-mt-mb);};
+const val=d=>Y==='E'?d[2]:d[4];
+const idx=d=>{const v=val(d);const n=job.n;return Math.pow(v,1/n)/d[3];};
+let picked=null;
+function lineC(){ // position slider sets log10 of index value on the line
+  const p=+$('pos').value/100;
+  const vals=D.map(idx).map(Math.log10);const lo=Math.min(...vals)-0.3,hi=Math.max(...vals)+0.3;
+  return lo+(hi-lo)*p;
+}
+function draw(){
+  const ink=css('--ink'),mute=css('--mute'),line=css('--line'),org=css('--orange');
+  const [a,b]=rng[Y];
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Log-log chart of ${Y==='E'?'Young\'s modulus':'strength'} against density">`;
+  // grid
+  for(let e=Math.ceil(X0);e<=Math.floor(X1);e++){for(const m of [1,2,5]){const v=m*10**e;const L=Math.log10(v);if(L<X0||L>X1)continue;const x=xp(v);s+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${H-mb}" stroke="${line}" stroke-width="${m===1?1:0.5}"/>`;if(m===1||m===5&&0)s+=`<text x="${x}" y="${H-mb+18}" font-size="12" fill="${mute}" text-anchor="middle">${v<1?v:v.toLocaleString()}</text>`;}}
+  for(let e=Math.ceil(a);e<=Math.floor(b);e++){const v=10**e;const y=yp(v);s+=`<line x1="${ml}" x2="${W-mr}" y1="${y}" y2="${y}" stroke="${line}"/><text x="${ml-6}" y="${y+4}" font-size="12" fill="${mute}" text-anchor="end">${v<1?v:v.toLocaleString()}</text>`;}
+  s+=`<text x="${(ml+W-mr)/2}" y="${H-12}" font-size="13" fill="${ink}" text-anchor="middle">Density ρ (Mg/m³ = g/cm³)</text>`;
+  s+=`<text transform="translate(16 ${(mt+H-mb)/2}) rotate(-90)" font-size="13" fill="${ink}" text-anchor="middle">${Y==='E'?'Young\'s modulus E (GPa)':'Strength σ (MPa)'}</text>`;
+  // selection line: value^(1/n)/rho = C  ->  value = (C rho)^n
+  const C=10**lineC();const n=job.n;
+  const pts=[];for(let i=0;i<=40;i++){const L=X0+(X1-X0)*i/40;const r=10**L;const v=(C*r)**n;const y=yp(v);pts.push([xp(r),y]);}
+  s+=`<clipPath id="cp"><rect x="${ml}" y="${mt}" width="${W-ml-mr}" height="${H-mt-mb}"/></clipPath>`;
+  s+=`<g clip-path="url(#cp)"><polygon points="${pts.map(p=>p.join(',')).join(' ')} ${W-mr},${mt-400} ${ml},${mt-400}" fill="${org}" fill-opacity="0.08"/><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${org}" stroke-width="2.5" stroke-dasharray="8 5"/></g>`;
+  s+=`<text x="${W-mr-6}" y="${mt+16}" font-size="13" fill="${org}" text-anchor="end" font-weight="600">Above the line: better ${job.lab}</text>`;
+  // points
+  D.forEach((d,i)=>{if(!on[d[1]])return;const x=xp(d[3]),y=yp(val(d));const c=F[d[1]][1];const sel=picked===i;
+    s+=`<g class="pt" data-i="${i}"><circle cx="${x}" cy="${y}" r="${sel?9:6.5}" fill="${c}" fill-opacity="${idx(d)>=C?0.95:0.35}" stroke="${sel?ink:'#fff'}" stroke-width="${sel?2.5:1}"/><circle cx="${x}" cy="${y}" r="14" fill="transparent"/></g>`;});
+  // labels for a few anchors
+  const LB={'Carbon steel 1020':['Steel',8,-8,'start'],'Aluminum 6061-T6':['Al 6061',-9,16,'end'],'Titanium Ti-6Al-4V':['Ti-6Al-4V',-9,-9,'end'],'CFRP, quasi-isotropic':['CFRP',-9,-6,'end'],'Spruce (along grain)':['Spruce',-9,-6,'end'],'HDPE':['HDPE',9,14,'start'],'Natural rubber':['Rubber',9,4,'start'],'Alumina (Al2O3)':['Alumina',-9,-8,'end'],'Rigid PU foam':['PU foam',9,4,'start'],'Tungsten':['Tungsten',-9,-9,'end'],'Soda-lime glass':['Glass',9,14,'start']};
+  D.forEach((d,i)=>{const L=LB[d[0]];if(!on[d[1]]||!L)return;const x=xp(d[3]),y=yp(val(d));s+=`<text x="${x+L[1]}" y="${y+L[2]}" font-size="13" font-weight="600" text-anchor="${L[3]}" fill="${ink}" paint-order="stroke" stroke="${css('--panel')}" stroke-width="4">${L[0]}</text>`;});
+  s+='</svg>';
+  $('chart').innerHTML=s;
+  $('chart').querySelectorAll('.pt').forEach(g=>g.addEventListener('click',()=>{picked=+g.dataset.i;draw();showPick();}));
+  $('posout').textContent=`${job.lab} = ${fmt(C)}`;
+  // ranking
+  const R=D.filter(d=>on[d[1]]).map(d=>[d,idx(d)]).sort((p,q)=>q[1]-p[1]).slice(0,8);
+  $('rank').innerHTML=`<tr><th>#</th><th>Material</th><th class="n">${job.lab}</th></tr>`+R.map((r,i)=>`<tr><td>${i+1}</td><td><span class="dot" style="background:${F[r[0][1]][1]}"></span>${r[0][0]}</td><td class="n">${fmt(r[1])}</td></tr>`).join('');
+  $('jobnote').textContent=job.note+(Y==='E'?' Units: E in GPa, ρ in Mg/m³.':' Units: σ in MPa, ρ in Mg/m³.');
+}
+const fmt=v=>v>=100?v.toFixed(0):v>=10?v.toFixed(1):v>=1?v.toFixed(2):v.toPrecision(2);
+function showPick(){const d=D[picked];if(!d)return;$('pick').innerHTML=`<h2>${d[0]}</h2><p class="note" style="margin:0 0 10px">${F[d[1]][0]} · ${d[5]}</p><div class="reads"><div class="read"><b>${d[2]>=1?d[2]:d[2]}</b><span>E, GPa</span></div><div class="read"><b>${d[3]}</b><span>ρ, Mg/m³</span></div><div class="read"><b>${d[4]}</b><span>Strength, MPa</span></div><div class="read"><b>${fmt(idx(d))}</b><span>${job.lab} for this job</span></div></div>`;}
+// Start each job with the line through aluminum 6061-T6, a familiar reference.
+function snap(){const vals=D.map(idx).map(Math.log10);const lo=Math.min(...vals)-0.3,hi=Math.max(...vals)+0.3;const ref=Math.log10(idx(D[3]));$('pos').value=((ref-lo)/(hi-lo)*100).toFixed(1);}
+function jobs(){const J=JOBS[Y];if(!J.includes(job))job=J[0];snap();$('jobs').innerHTML=J.map(j=>`<button type="button" data-j="${j.id}" aria-pressed="${j===job}">${j.name}</button>`).join('');
+  $('jobs').querySelectorAll('button').forEach(b=>b.onclick=()=>{job=J.find(j=>j.id===b.dataset.j);jobs();draw();if(picked!=null)showPick();});}
+$('fams').innerHTML=Object.entries(F).map(([k,[n,c]])=>`<button type="button" data-f="${k}" aria-pressed="true"><span class="dot" style="background:${c}"></span>${n}</button>`).join('');
+$('fams').querySelectorAll('button').forEach(b=>b.onclick=()=>{on[b.dataset.f]=!on[b.dataset.f];b.setAttribute('aria-pressed',on[b.dataset.f]);draw();});
+$('legend').innerHTML='<span>The line starts through aluminum 6061-T6. Filled dots: on or above the line (as good or better for this job). Faded: below it.</span>';
+$('yax').querySelectorAll('button').forEach(b=>b.onclick=()=>{Y=b.dataset.y;$('yax').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('ctitle').textContent=Y==='E'?"Young's modulus vs density":'Strength vs density';jobs();draw();if(picked!=null)showPick();});
+$('pos').addEventListener('input',draw);
+jobs();draw();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+}
+</script></body></html>

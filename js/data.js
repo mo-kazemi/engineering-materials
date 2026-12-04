@@ -1,0 +1,898 @@
+// Course content. Edit freely; no answer keys here.
+// Sections: edit "when" with each section's meeting time and room.
+export const COURSE = {
+ "course": {
+  "title": "Engineering Materials",
+  "code": "ENGR 220",
+  "term": "Spring 2027",
+  "instructor": "Dr. Mohammad Kazemi",
+  "syllabus": "https://claude.ai/artifact/N6a3SC5E8vzNimJAZ6MoW3",
+  "quizDoc": "https://claude.ai/artifact/NScASczw6U9qAvjBreZyU6"
+ },
+ "sections": [
+  {
+   "id": "01",
+   "label": "Section 01",
+   "when": ""
+  },
+  {
+   "id": "02",
+   "label": "Section 02",
+   "when": ""
+  },
+  {
+   "id": "03",
+   "label": "Section 03",
+   "when": ""
+  }
+ ],
+ "widgets": {
+  "propchart": {
+   "name": "Material property chart",
+   "file": "widgets/propchart.html"
+  },
+  "bond": {
+   "name": "Bond-energy curve lab",
+   "file": "widgets/bond.html"
+  },
+  "crystal": {
+   "name": "Crystal structure lab",
+   "file": "widgets/crystal.html"
+  }
+ },
+ "sessions": [
+  {
+   "id": "S1",
+   "week": 1,
+   "day": "Wed",
+   "date": "2027-01-20",
+   "title": "Why materials matter: classes, properties and life-cycle cost",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "A rod pulled along its length must stretch as little as possible for its weight. Which gives the most stiffness per kilogram: carbon steel (E = 200 GPa, 7.85 g/cm³), aluminum 6061 (69 GPa, 2.70 g/cm³) or titanium Ti-6Al-4V (114 GPa, 4.43 g/cm³)?",
+     "options": [
+      {
+       "k": "A",
+       "t": "Steel: it has the highest E"
+      },
+      {
+       "k": "B",
+       "t": "Aluminum: it is the lightest"
+      },
+      {
+       "k": "C",
+       "t": "Titanium: best of both"
+      },
+      {
+       "k": "D",
+       "t": "All three are within about 1% of each other"
+      }
+     ]
+    }
+   ],
+   "exit": "A ladder maker switches the side rails from aluminum to fiberglass (GFRP). Name one property that got better for the user and one that got worse.",
+   "plan": [
+    [
+     6,
+     "talk",
+     "Course roadmap and how class works"
+    ],
+    [
+     5,
+     "active",
+     "Warm-up poll, re-vote and answer: stiffness per kilogram"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: four material classes and three property families"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: one part of your phone from each class"
+    ],
+    [
+     5,
+     "talk",
+     "Talk 2: choosing a material: specification, cost, life cycle"
+    ],
+    [
+     10,
+     "active",
+     "Widget lab: material property chart"
+    ],
+    [
+     8,
+     "active",
+     "Pair problem: paper or metal for the dollar?"
+    ],
+    [
+     4,
+     "active",
+     "Real world: the end of the penny"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ]
+   ],
+   "widget": "propchart",
+   "deck": "slides/week1.pdf#page=2",
+   "quiz": null
+  },
+  {
+   "id": "S2",
+   "week": 1,
+   "day": "Fri",
+   "date": "2027-01-22",
+   "title": "Atoms and bonds: why metals, ceramics and polymers behave differently",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "Diamond and graphite are both pure carbon. Graphite is soft enough to write with and slippery enough to use as a dry lubricant. Why?",
+     "options": [
+      {
+       "k": "A",
+       "t": "The C–C bonds inside graphite's layers are weaker than diamond's"
+      },
+      {
+       "k": "B",
+       "t": "Graphite's layers are held to each other only by weak secondary (van der Waals) bonds"
+      },
+      {
+       "k": "C",
+       "t": "Graphite is metallically bonded, so it deforms like a metal"
+      },
+      {
+       "k": "D",
+       "t": "Pencil graphite is full of clay and other impurities"
+      }
+     ]
+    }
+   ],
+   "exit": "Tungsten melts at 3422 °C and lead at 327 °C. Which expands more when both are heated by 100 °C, and what feature of the bond-energy curve explains it?",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: diamond and graphite"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: ionic, covalent, metallic and secondary bonds"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: why does a metal bend but a plate shatter?"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 2: the bond-energy curve: depth, curvature, shape"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: bond-energy curve"
+    ],
+    [
+     8,
+     "active",
+     "Pair problem: tungsten against aluminum"
+    ],
+    [
+     4,
+     "active",
+     "Real world: the 2023 light-bulb rule"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     3,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "bond",
+   "deck": "slides/week1.pdf#page=16",
+   "quiz": null
+  },
+  {
+   "id": "S3",
+   "week": 1,
+   "day": "Mon",
+   "date": "2027-01-25",
+   "title": "Crystal structures: BCC, FCC and HCP; density from the unit cell",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "Iron is BCC at room temperature and FCC above 912 °C. As a steel bar is heated slowly through 912 °C, what happens to its volume at the transformation?",
+     "options": [
+      {
+       "k": "A",
+       "t": "It jumps up: FCC atoms need more room"
+      },
+      {
+       "k": "B",
+       "t": "It drops by about 1%: FCC packs atoms more tightly"
+      },
+      {
+       "k": "C",
+       "t": "No change: the atoms are the same size"
+      },
+      {
+       "k": "D",
+       "t": "The bar melts"
+      }
+     ]
+    }
+   ],
+   "exit": "Aluminum (FCC, atomic radius 0.143 nm) and iron (BCC, 0.124 nm) are both metals. Why is aluminum only about one-third as dense as iron?",
+   "plan": [
+    [
+     3,
+     "active",
+     "Warm-up poll: iron at 912 °C"
+    ],
+    [
+     2,
+     "talk",
+     "Poll answer"
+    ],
+    [
+     9,
+     "talk",
+     "Talk 1: unit cells: BCC, FCC, HCP; counting atoms; packing"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: count the atoms in an FCC cell"
+    ],
+    [
+     6,
+     "talk",
+     "Talk 2: density from the unit cell; allotropy"
+    ],
+    [
+     10,
+     "active",
+     "Widget lab: crystal structure lab"
+    ],
+    [
+     10,
+     "quiz",
+     "Practice quiz (not graded)"
+    ],
+    [
+     4,
+     "active",
+     "Real world: single-crystal turbine blades"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "crystal",
+   "deck": "slides/week1.pdf#page=28",
+   "quiz": {
+    "title": "Practice quiz",
+    "graded": false,
+    "covers": "Two problems like HW1 #1 (life-cycle cost of a $5 note against a coin) and HW1 #3 (density of copper from its atomic radius). Work alone for 8 minutes, then mark your own paper."
+   }
+  }
+ ],
+ "schedule": [
+  {
+   "id": "S1",
+   "date": "2027-01-20",
+   "day": "Wed",
+   "title": "Why materials matter: material classes, properties and life-cycle cost",
+   "short": "Why materials matter",
+   "kind": "class",
+   "reading": "Introduction to Mechanical Properties of Materials",
+   "quiz": null,
+   "events": []
+  },
+  {
+   "id": "S2",
+   "date": "2027-01-22",
+   "day": "Fri",
+   "title": "Atoms and bonds: why metals, ceramics and polymers behave differently",
+   "short": "Atoms and bonds",
+   "kind": "class",
+   "reading": "Atomic Scale Structure of Materials",
+   "quiz": null,
+   "events": []
+  },
+  {
+   "id": "S3",
+   "date": "2027-01-25",
+   "day": "Mon",
+   "title": "Crystal structures: BCC, FCC and HCP; density from the unit cell",
+   "short": "Crystal structures",
+   "kind": "class",
+   "reading": "Crystallography",
+   "quiz": "Practice quiz",
+   "events": []
+  },
+  {
+   "id": "S4",
+   "date": "2027-01-27",
+   "day": "Wed",
+   "title": "Point defects, dislocations and slip",
+   "short": "Defects and slip",
+   "kind": "class",
+   "reading": "Introduction To Dislocations; Slip in Single Crystals",
+   "quiz": null,
+   "events": []
+  },
+  {
+   "id": "S5",
+   "date": "2027-01-29",
+   "day": "Fri",
+   "title": "Grain size, Hall–Petch, cold work and annealing",
+   "short": "Grains and strengthening",
+   "kind": "class",
+   "reading": "Mechanisms of Plasticity",
+   "quiz": null,
+   "events": []
+  },
+  {
+   "id": "S6",
+   "date": "2027-02-01",
+   "day": "Mon",
+   "title": "The tensile test I: stress, strain, stiffness and yield",
+   "short": "Tensile test I",
+   "kind": "class",
+   "reading": "Mechanical Testing of Metals",
+   "quiz": "Quiz 1",
+   "events": []
+  },
+  {
+   "id": "S7",
+   "date": "2027-02-03",
+   "day": "Wed",
+   "title": "The tensile test II: ductility, toughness, true stress, Poisson's ratio",
+   "short": "Tensile test II",
+   "kind": "class",
+   "reading": "Mechanical Testing of Metals",
+   "quiz": null,
+   "events": []
+  },
+  {
+   "id": "S8",
+   "date": "2027-02-05",
+   "day": "Fri",
+   "title": "Hardness, impact, fatigue and creep",
+   "short": "Hardness, fatigue, creep",
+   "kind": "class",
+   "reading": "Creep Deformation of Metals",
+   "quiz": "Quiz 2",
+   "events": []
+  },
+  {
+   "id": "S9",
+   "date": "2027-02-08",
+   "day": "Mon",
+   "title": "Studio A: qualify a steel from test data",
+   "short": "Studio A",
+   "kind": "studio",
+   "reading": "",
+   "quiz": null,
+   "events": [
+    "Studio worksheet"
+   ]
+  },
+  {
+   "id": "S10",
+   "date": "2027-02-10",
+   "day": "Wed",
+   "title": "Fracture: ductile and brittle failure, the ductile-to-brittle transition",
+   "short": "Fracture and failure",
+   "kind": "class",
+   "reading": "Brittle Fracture",
+   "quiz": null,
+   "events": []
+  },
+  {
+   "id": "S11",
+   "date": "2027-02-12",
+   "day": "Fri",
+   "title": "Physical properties I: density, specific strength and specific stiffness",
+   "short": "Physical properties I",
+   "kind": "class",
+   "reading": "",
+   "quiz": null,
+   "events": []
+  },
+  {
+   "id": "S12",
+   "date": "2027-02-15",
+   "day": "Mon",
+   "title": "Physical properties II: thermal expansion, conductivity and thermal stress",
+   "short": "Physical properties II",
+   "kind": "class",
+   "reading": "Thermal Expansion and the Bi-material Strip; Introduction to thermal and electrical conductivity",
+   "quiz": "Quiz 3",
+   "events": []
+  },
+  {
+   "id": "S13",
+   "date": "2027-02-17",
+   "day": "Wed",
+   "title": "Corrosion I: the electrochemical cell and the galvanic series",
+   "short": "Corrosion I",
+   "kind": "class",
+   "reading": "Kinetics of Aqueous Corrosion",
+   "quiz": null,
+   "events": []
+  },
+  {
+   "id": "S14",
+   "date": "2027-02-19",
+   "day": "Fri",
+   "title": "Corrosion II: forms of corrosion and corrosion rate",
+   "short": "Corrosion II",
+   "kind": "class",
+   "reading": "The Nernst Equation and Pourbaix Diagrams",
+   "quiz": null,
+   "events": []
+  },
+  {
+   "id": "S15",
+   "date": "2027-02-22",
+   "day": "Mon",
+   "title": "Corrosion III: protection by coatings, cathodic protection and design",
+   "short": "Corrosion III",
+   "kind": "class",
+   "reading": "",
+   "quiz": "Quiz 4",
+   "events": []
+  },
+  {
+   "id": "S16",
+   "date": "2027-02-24",
+   "day": "Wed",
+   "title": "Tribology I: contact and friction",
+   "short": "Tribology I",
+   "kind": "class",
+   "reading": "Tribology - the friction and wear of materials",
+   "quiz": null,
+   "events": []
+  },
+  {
+   "id": "S17",
+   "date": "2027-02-26",
+   "day": "Fri",
+   "title": "Tribology II: wear mechanisms, Archard's law and lubrication",
+   "short": "Tribology II",
+   "kind": "class",
+   "reading": "Tribology - the friction and wear of materials",
+   "quiz": null,
+   "events": []
+  },
+  {
+   "id": "S18",
+   "date": "2027-03-01",
+   "day": "Mon",
+   "title": "Inspection: nondestructive testing",
+   "short": "Nondestructive testing",
+   "kind": "class",
+   "reading": "",
+   "quiz": "Quiz 5",
+   "events": []
+  },
+  {
+   "id": "S19",
+   "date": "2027-03-03",
+   "day": "Wed",
+   "title": "Review and problem session (S1–S18)",
+   "short": "Review",
+   "kind": "review",
+   "reading": "",
+   "quiz": null,
+   "events": []
+  },
+  {
+   "id": "S20",
+   "date": "2027-03-05",
+   "day": "Fri",
+   "title": "Midterm 1 (S1–S18)",
+   "short": "Midterm 1",
+   "kind": "exam",
+   "reading": "",
+   "quiz": null,
+   "events": []
+  },
+  {
+   "id": "S21",
+   "date": "2027-03-15",
+   "day": "Mon",
+   "title": "Studio B: failure investigation — corrosion and wear",
+   "short": "Studio B",
+   "kind": "studio",
+   "reading": "",
+   "quiz": null,
+   "events": [
+    "Studio worksheet"
+   ]
+  },
+  {
+   "id": "S22",
+   "date": "2027-03-17",
+   "day": "Wed",
+   "title": "Alloys, solid solutions and isomorphous phase diagrams",
+   "short": "Alloys and phase diagrams",
+   "kind": "class",
+   "reading": "Solid Solutions; Phase Diagrams and Solidification",
+   "quiz": null,
+   "events": [
+    "Project brief out"
+   ]
+  },
+  {
+   "id": "S23",
+   "date": "2027-03-19",
+   "day": "Fri",
+   "title": "The lever rule and microstructure during cooling",
+   "short": "Lever rule",
+   "kind": "class",
+   "reading": "Solidification of Alloys",
+   "quiz": null,
+   "events": []
+  },
+  {
+   "id": "S24",
+   "date": "2027-03-22",
+   "day": "Mon",
+   "title": "Eutectic systems: solders and limited solubility",
+   "short": "Eutectic systems",
+   "kind": "class",
+   "reading": "Phase Diagrams and Solidification",
+   "quiz": "Quiz 6",
+   "events": []
+  },
+  {
+   "id": "S25",
+   "date": "2027-03-24",
+   "day": "Wed",
+   "title": "The iron–carbon diagram and steel microstructures",
+   "short": "Iron–carbon diagram",
+   "kind": "class",
+   "reading": "Production and recycling of steel",
+   "quiz": null,
+   "events": []
+  },
+  {
+   "id": "S26",
+   "date": "2027-03-26",
+   "day": "Fri",
+   "title": "Heat treatment I: transformation diagrams, martensite and tempering",
+   "short": "Heat treatment I",
+   "kind": "class",
+   "reading": "",
+   "quiz": null,
+   "events": []
+  },
+  {
+   "id": "S27",
+   "date": "2027-03-29",
+   "day": "Mon",
+   "title": "Heat treatment II: hardenability, Jominy test, case and precipitation hardening",
+   "short": "Heat treatment II",
+   "kind": "class",
+   "reading": "The Jominy End Quench Test",
+   "quiz": "Quiz 7",
+   "events": []
+  },
+  {
+   "id": "S28",
+   "date": "2027-03-31",
+   "day": "Wed",
+   "title": "Cast irons, aluminum, copper and titanium alloys",
+   "short": "Cast irons and nonferrous alloys",
+   "kind": "class",
+   "reading": "Recycling of Metals",
+   "quiz": null,
+   "events": [
+    "Project M1 due"
+   ]
+  },
+  {
+   "id": "S29",
+   "date": "2027-04-02",
+   "day": "Fri",
+   "title": "Casting I: solidification, Chvorinov's rule, shrinkage and risers",
+   "short": "Casting I",
+   "kind": "class",
+   "reading": "Casting",
+   "quiz": "Quiz 8",
+   "events": []
+  },
+  {
+   "id": "S30",
+   "date": "2027-04-05",
+   "day": "Mon",
+   "title": "Casting II: processes, surface finish and defects",
+   "short": "Casting II",
+   "kind": "class",
+   "reading": "Casting",
+   "quiz": null,
+   "events": []
+  },
+  {
+   "id": "S31",
+   "date": "2027-04-07",
+   "day": "Wed",
+   "title": "Review and problem session (S22–S30)",
+   "short": "Review",
+   "kind": "review",
+   "reading": "",
+   "quiz": null,
+   "events": []
+  },
+  {
+   "id": "S32",
+   "date": "2027-04-09",
+   "day": "Fri",
+   "title": "Midterm 2 (S22–S30)",
+   "short": "Midterm 2",
+   "kind": "exam",
+   "reading": "",
+   "quiz": null,
+   "events": []
+  },
+  {
+   "id": "S33",
+   "date": "2027-04-12",
+   "day": "Mon",
+   "title": "Studio C: specify the alloy, heat treatment and casting route for a part",
+   "short": "Studio C",
+   "kind": "studio",
+   "reading": "",
+   "quiz": null,
+   "events": [
+    "Studio worksheet"
+   ]
+  },
+  {
+   "id": "S34",
+   "date": "2027-04-14",
+   "day": "Wed",
+   "title": "Polymers I: chains, molecular weight and crystallinity",
+   "short": "Polymers I",
+   "kind": "class",
+   "reading": "Polymer Basics; Crystallinity in Polymers",
+   "quiz": null,
+   "events": [
+    "Project M2 due"
+   ]
+  },
+  {
+   "id": "S35",
+   "date": "2027-04-16",
+   "day": "Fri",
+   "title": "Polymers II: glass transition, thermoplastics, thermosets and elastomers",
+   "short": "Polymers II",
+   "kind": "class",
+   "reading": "The Glass Transition in Polymers; The Stiffness of Rubber",
+   "quiz": null,
+   "events": []
+  },
+  {
+   "id": "S36",
+   "date": "2027-04-19",
+   "day": "Mon",
+   "title": "Polymer processing: injection molding, extrusion, blow molding, thermoforming",
+   "short": "Polymer processing",
+   "kind": "class",
+   "reading": "",
+   "quiz": "Quiz 9",
+   "events": []
+  },
+  {
+   "id": "S37",
+   "date": "2027-04-21",
+   "day": "Wed",
+   "title": "Ceramics and glass: structure, properties and brittle strength",
+   "short": "Ceramics and glass",
+   "kind": "class",
+   "reading": "Ceramics",
+   "quiz": null,
+   "events": []
+  },
+  {
+   "id": "S38",
+   "date": "2027-04-23",
+   "day": "Fri",
+   "title": "Ceramic processing: slip casting, pressing, sintering and float glass",
+   "short": "Ceramic processing",
+   "kind": "class",
+   "reading": "Powder processing",
+   "quiz": null,
+   "events": []
+  },
+  {
+   "id": "S39",
+   "date": "2027-04-26",
+   "day": "Mon",
+   "title": "Composites: fibres, matrices and the rule of mixtures",
+   "short": "Composites",
+   "kind": "class",
+   "reading": "Mechanics of Fibre-reinforced Composites",
+   "quiz": "Quiz 10",
+   "events": []
+  },
+  {
+   "id": "S40",
+   "date": "2027-04-28",
+   "day": "Wed",
+   "title": "Materials selection: performance indices, property charts and recycling",
+   "short": "Materials selection",
+   "kind": "class",
+   "reading": "Recycling of Metals",
+   "quiz": "Quiz 11",
+   "events": []
+  },
+  {
+   "id": "S41",
+   "date": "2027-04-30",
+   "day": "Fri",
+   "title": "Studio D: select the material and process for a product",
+   "short": "Studio D",
+   "kind": "studio",
+   "reading": "",
+   "quiz": null,
+   "events": [
+    "Studio worksheet"
+   ]
+  },
+  {
+   "id": "S42",
+   "date": "2027-05-03",
+   "day": "Mon",
+   "title": "Course wrap-up and final review",
+   "short": "Wrap-up",
+   "kind": "review",
+   "reading": "",
+   "quiz": null,
+   "events": [
+    "Final report due"
+   ]
+  }
+ ],
+ "homework": [
+  {
+   "id": "HW1",
+   "title": "Materials, bonding and crystal structures",
+   "out": "S1",
+   "due": "S4",
+   "outDate": "2027-01-20",
+   "dueDate": "2027-01-27"
+  },
+  {
+   "id": "HW2",
+   "title": "Defects, grains and the tensile test",
+   "out": "S4",
+   "due": "S7",
+   "outDate": "2027-01-27",
+   "dueDate": "2027-02-03"
+  },
+  {
+   "id": "HW3",
+   "title": "Tensile properties, hardness, fatigue and creep",
+   "out": "S7",
+   "due": "S10",
+   "outDate": "2027-02-03",
+   "dueDate": "2027-02-10"
+  },
+  {
+   "id": "HW4",
+   "title": "Fracture and physical properties",
+   "out": "S10",
+   "due": "S13",
+   "outDate": "2027-02-10",
+   "dueDate": "2027-02-17"
+  },
+  {
+   "id": "HW5",
+   "title": "Corrosion",
+   "out": "S13",
+   "due": "S16",
+   "outDate": "2027-02-17",
+   "dueDate": "2027-02-24"
+  },
+  {
+   "id": "HW6",
+   "title": "Tribology and nondestructive testing",
+   "out": "S16",
+   "due": "S19",
+   "outDate": "2027-02-24",
+   "dueDate": "2027-03-03"
+  },
+  {
+   "id": "HW7",
+   "title": "Phase diagrams",
+   "out": "S22",
+   "due": "S25",
+   "outDate": "2027-03-17",
+   "dueDate": "2027-03-24"
+  },
+  {
+   "id": "HW8",
+   "title": "Steels, heat treatment, cast irons and casting",
+   "out": "S25",
+   "due": "S31",
+   "outDate": "2027-03-24",
+   "dueDate": "2027-04-07"
+  },
+  {
+   "id": "HW9",
+   "title": "Polymers and polymer processing",
+   "out": "S34",
+   "due": "S37",
+   "outDate": "2027-04-14",
+   "dueDate": "2027-04-21"
+  },
+  {
+   "id": "HW10",
+   "title": "Ceramics, composites and materials selection",
+   "out": "S37",
+   "due": "S42",
+   "outDate": "2027-04-21",
+   "dueDate": "2027-05-03"
+  }
+ ],
+ "calendar": {
+  "source": "https://www.sru.edu/documents/academics/academic-services/academic-records/Academic%20Calendar%202026-2027.pdf",
+  "start": "2027-01-19",
+  "end": "2027-05-03",
+  "breaks": [
+   {
+    "from": "2027-03-07",
+    "to": "2027-03-14",
+    "label": "Spring break"
+   }
+  ],
+  "finals": {
+   "from": "2027-05-04",
+   "to": "2027-05-08",
+   "label": "Final exam week (date and room from the registrar, by section)"
+  },
+  "notes": [
+   {
+    "date": "2027-01-26",
+    "label": "Last day to add/drop"
+   },
+   {
+    "date": "2027-03-30",
+    "label": "Last day to withdraw (W)"
+   }
+  ]
+ }
+};

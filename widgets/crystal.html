@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crystal structure lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precise bench instrument for an engineering-materials class: calm, exact, inviting to poke.
+   IDEA: a lab instrument panel: live picture of the physics, labelled knobs, big readouts.
+   PICTURE: the physics drawn large (diagram, chart or animation) that responds to every knob.
+   COLOUR and TYPE: course deck palette: navy ink, warm paper, blue signal, orange accent; Space Grotesk + Inter.
+   LAYOUT: title band, then picture beside controls and readouts, then guided tasks; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#F7F6F2,#0F1B2D);--panel:light-dark(#FFFFFF,#16263D);--ink:light-dark(#13233A,#E8EDF4);--mute:light-dark(#5D6878,#9FB0C6);--line:light-dark(#D9DEE6,#2A3D58);--blue:light-dark(#1F5FA8,#7FB0EE);--orange:light-dark(#B8621A,#F0A35A);--teal:light-dark(#2E8B7A,#6FD1BE);--warn:light-dark(#A8322A,#FF8A80);--soft:light-dark(#ECF1F8,#1C304C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px)}h2{font-size:22px}h3{font-size:17px}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.top{background:#13233A;color:#F2F1EC;padding-bottom:22px}
+.top .tag{font-size:14px;color:#BFD0E4;margin:0 0 8px}
+.top p.lead{max-width:70ch;margin:10px 0 0;color:#DCE5F0}
+.wrap{max-width:1240px;margin:0 auto}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig{position:relative;min-height:380px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:grid;gap:14px}
+.knob label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.knob output{font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+select,button,input[type=number]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}.presets button{font-size:14px;min-height:40px}
+.presets button[aria-pressed=true]{background:var(--blue);color:var(--panel);border-color:var(--blue)}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.read{background:var(--soft);border-radius:10px;padding:10px 12px}
+.read b{display:block;font:700 clamp(22px,3vw,28px)/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+.read.big{grid-column:1/-1}.read.big b{font-size:clamp(28px,4vw,38px)}
+.verdict{border-radius:10px;padding:12px 14px;font-weight:600}
+.ok{background:light-dark(#E3F2EE,#173A36);color:var(--teal)}.bad{background:light-dark(#F8E3E1,#3D1F1E);color:var(--warn)}.mid{background:light-dark(#FBEBDC,#3A2A18);color:var(--orange)}
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tasks .card p{margin:8px 0 0}.tasks ol{margin:8px 0 0;padding-left:20px}
+.step{font-size:13px;font-weight:700;color:var(--orange);text-transform:none}
+.note{font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+footer{font-size:14px;color:var(--mute)}
+svg text{font-family:Inter,sans-serif}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.tasks{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+</style><style>#cell svg{width:100%;height:auto;display:block;touch-action:none;cursor:grab}
+.count{font-size:15px;line-height:1.6}.count b{font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}</style></head><body>
+<header class="band top"><div class="wrap"><p class="tag">ENGR 220 Engineering Materials · Widget 3 · S3–S4</p><h1>Crystal structure lab: unit cells, packing and density</h1><p class="lead">Metal atoms pack into a few repeating patterns. Turn the unit cell, count the atoms it really owns, see how tightly they pack, and compute a metal's density from nothing but its lattice parameter and atomic mass.</p></div></header>
+<main class="band"><div class="wrap main">
+<div class="card"><h2 id="ctitle">Unit cell</h2><div id="cell"></div>
+<div class="legend"><span><span class="dot" style="background:#1F5FA8"></span>Corner atoms</span><span><span class="dot" style="background:#B8621A"></span>Face atoms</span><span><span class="dot" style="background:#2E8B7A"></span>Atoms inside the cell</span><span>Drag to turn the cell.</span></div></div>
+<div class="ctrl">
+<div class="card ctrl"><h2>The structure</h2>
+<div class="seg" id="st"><button type="button" data-s="SC" aria-pressed="false">Simple cubic</button><button type="button" data-s="BCC" aria-pressed="true">BCC</button><button type="button" data-s="FCC" aria-pressed="false">FCC</button><button type="button" data-s="HCP" aria-pressed="false">HCP</button></div>
+<div class="seg" id="vw"><button type="button" data-v="hard" aria-pressed="false">Hard spheres</button><button type="button" data-v="small" aria-pressed="true">Small atoms</button><button type="button" data-v="plane" aria-pressed="false">Show close-packed plane</button></div>
+<div class="knob"><label for="yaw">Turn <output data-u="°" data-d="0"></output></label><input id="yaw" type="range" min="-180" max="180" step="1" value="-150"></div>
+<div class="knob"><label for="pit">Tilt <output data-u="°" data-d="0"></output></label><input id="pit" type="range" min="-60" max="60" step="1" value="24"></div>
+</div>
+<div class="card"><h2>What the cell owns</h2><div class="reads" id="reads"></div><p class="count" id="count"></p></div>
+</div></div></main>
+<section class="band" style="padding-top:0"><div class="wrap main">
+<div class="card"><h2>Density from the unit cell</h2>
+<div class="knob"><label for="el">Metal</label><select id="el"></select></div>
+<div class="reads" id="dreads" style="margin-top:12px"></div><p class="note" id="dnote"></p></div>
+<div class="card"><h2>The formula</h2><p style="font-size:20px;margin:6px 0">ρ = n·A / (V<sub>cell</sub>·N<sub>A</sub>)</p><p class="note">n atoms per cell, A atomic mass (g/mol), V<sub>cell</sub> cell volume (cm³; 1 nm = 10⁻⁷ cm), N<sub>A</sub> = 6.022 × 10²³ atoms/mol. Cubic cells: V = a³. HCP prism: V = (3√3/2)·a²·c, which holds 6 atoms.</p></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap tasks">
+<div class="card"><p class="step">Predict</p><h3>Guess first</h3><p>FCC and HCP are both made of stacked close-packed layers. Which packs atoms more tightly, or are they the same?</p></div>
+<div class="card"><p class="step">Explore</p><h3>Find out</h3><ol><li>Switch on <b>Hard spheres</b> and turn the BCC cell. Which atoms touch? Along which line?</li><li>Do the same for FCC. How do you get a = 2√2·R?</li><li>Compare the packing fraction of all four structures. Check your prediction.</li><li>Pick <b>Iron (BCC, 20 °C)</b> and <b>Iron (FCC, 912 °C)</b>. Which packs atoms into less volume?</li></ol></div>
+<div class="card"><p class="step">Explain</p><h3>One sentence each</h3><p>Why does a BCC cell own 2 atoms when it shows 9? Why can two metals with the same structure have very different densities?</p></div>
+</div></section>
+<footer class="band"><div class="wrap">Lattice parameters at room temperature unless noted, rounded from standard crystallographic data (e.g. W. B. Pearson, <i>Handbook of Lattice Spacings and Structures of Metals</i>; CRC Handbook). Iron at 912 °C: a ≈ 0.2904 nm (BCC) and 0.3647 nm (FCC). Measured densities at 20 °C from the CRC Handbook. Hard-sphere model: atoms touch along the cube diagonal (BCC), the face diagonal (FCC) or the hexagon edge (HCP).</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=3)=>Number.isFinite(x)?x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color||'#888';};
+const NA=6.02214076e23;
+let S='BCC', V='small', yaw=-150, pit=24;
+const C=[0,1].flatMap(x=>[0,1].flatMap(y=>[0,1].map(z=>[x,y,z])));
+const Rr={SC:0.5,BCC:Math.sqrt(3)/4,FCC:Math.sqrt(2)/4,HCP:0.5};
+const INFO={SC:{n:1,cn:6,apf:Math.PI/6,parts:'8 corners × 1/8 = 1',rel:'a = 2R (atoms touch along the cube edge)',ex:'Polonium only'},
+ BCC:{n:2,cn:8,apf:Math.PI*Math.sqrt(3)/8,parts:'8 corners × 1/8 + 1 inside = 2',rel:'a = 4R/√3 (atoms touch along the cube diagonal)',ex:'α-iron, chromium, tungsten, molybdenum'},
+ FCC:{n:4,cn:12,apf:Math.PI/(3*Math.sqrt(2)),parts:'8 corners × 1/8 + 6 faces × 1/2 = 4',rel:'a = 2√2·R (atoms touch along the face diagonal)',ex:'aluminum, copper, nickel, gold, γ-iron'},
+ HCP:{n:6,cn:12,apf:Math.PI/(3*Math.sqrt(2)),parts:'12 corners × 1/6 + 2 faces × 1/2 + 3 inside = 6',rel:'a = 2R; ideal c/a = 1.633',ex:'magnesium, titanium (α), zinc, cobalt'}};
+function atoms(){ // returns list {p:[x,y,z], k:'c'|'f'|'i'}
+  if(S==='SC') return C.map(p=>({p,k:'c'}));
+  if(S==='BCC') return [...C.map(p=>({p,k:'c'})),{p:[.5,.5,.5],k:'i'}];
+  if(S==='FCC') return [...C.map(p=>({p,k:'c'})),...[[.5,.5,0],[.5,.5,1],[.5,0,.5],[.5,1,.5],[0,.5,.5],[1,.5,.5]].map(p=>({p,k:'f'}))];
+  const c=1.633, out=[]; for(const z of [0,c]){for(let i=0;i<6;i++){const t=i*Math.PI/3;out.push({p:[Math.cos(t),Math.sin(t),z],k:'c'});}out.push({p:[0,0,z],k:'f'});}
+  for(const t of [Math.PI/6,5*Math.PI/6,3*Math.PI/2]){const r=1/Math.sqrt(3);out.push({p:[r*Math.cos(t),r*Math.sin(t),c/2],k:'i'});} return out;}
+function edges(){ if(S!=='HCP'){const E=[];for(const a of C)for(const b of C){const d=a.map((v,i)=>Math.abs(v-b[i]));if(d.reduce((s,v)=>s+v,0)===1&&a<b)E.push([a,b]);}return E;}
+  const c=1.633,E=[];for(const z of [0,c])for(let i=0;i<6;i++){const t=i*Math.PI/3,u=(i+1)*Math.PI/3;E.push([[Math.cos(t),Math.sin(t),z],[Math.cos(u),Math.sin(u),z]]);}
+  for(let i=0;i<6;i++){const t=i*Math.PI/3;E.push([[Math.cos(t),Math.sin(t),0],[Math.cos(t),Math.sin(t),c]]);}return E;}
+function plane(){ if(S==='FCC')return [[1,0,0],[0,1,0],[0,0,1]];
+  if(S==='BCC')return [[1,0,0],[0,1,0],[0,1,1],[1,0,1]];
+  if(S==='HCP'){return Array.from({length:6},(_,i)=>[Math.cos(i*Math.PI/3),Math.sin(i*Math.PI/3),0]);}
+  return [[0,0,0],[1,0,0],[1,1,0],[0,1,0]];}
+function onPlane(p){ if(S==='FCC')return Math.abs(p[0]+p[1]+p[2]-1)<1e-6; if(S==='BCC')return Math.abs(p[0]+p[1]-1)<1e-6; if(S==='HCP')return Math.abs(p[2])<1e-6; return Math.abs(p[2])<1e-6;}
+function proj(p){ const ctr=S==='HCP'?[0,0,0.8165]:[.5,.5,.5]; let [x,y,z]=p.map((v,i)=>v-ctr[i]);
+  const cy=Math.cos(yaw*Math.PI/180),sy=Math.sin(yaw*Math.PI/180),cp=Math.cos(pit*Math.PI/180),sp=Math.sin(pit*Math.PI/180);
+  // z is up; rotate about z (yaw), then tilt about screen x
+  let X=x*cy-y*sy, Yd=x*sy+y*cy, Z=z; let Y2=Yd*cp-Z*sp, Z2=Yd*sp+Z*cp; return [X,-Z2,Y2];}
+function draw(){
+  const W=560,H=520,sc=S==='HCP'?150:230; const cx=W/2,cy=H/2;
+  const ink=css('--ink'),mute=css('--mute'),org=css('--orange');
+  const col={c:'#1F5FA8',f:'#B8621A',i:'#2E8B7A'};
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${S} unit cell"><defs>`;
+  for(const [k,c] of Object.entries(col)) s+=`<radialGradient id="g${k}" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".95"/></radialGradient>`;
+  s+='</defs>';
+  if(V==='plane'){const P=plane().map(proj);s+=`<polygon points="${P.map(q=>`${cx+q[0]*sc},${cy+q[1]*sc}`).join(' ')}" fill="${org}" fill-opacity=".22" stroke="${org}" stroke-width="2.5"/>`;}
+  const items=[];
+  for(const [a,b] of edges()){const A=proj(a),B=proj(b);items.push({z:(A[2]+B[2])/2-0.001,svg:`<line x1="${cx+A[0]*sc}" y1="${cy+A[1]*sc}" x2="${cx+B[0]*sc}" y2="${cy+B[1]*sc}" stroke="${mute}" stroke-width="1.6"/>`});}
+  const R=(V==='hard'?Rr[S]:0.11)*sc;
+  for(const at of atoms()){const q=proj(at.p);const dim=V==='plane'&&!onPlane(at.p);items.push({z:q[2],svg:`<circle cx="${cx+q[0]*sc}" cy="${cy+q[1]*sc}" r="${R}" fill="url(#g${at.k})" fill-opacity="${dim?0.25:(V==='hard'?0.92:1)}" stroke="${ink}" stroke-opacity=".35"/>`});}
+  items.sort((a,b)=>b.z-a.z); s+=items.map(i=>i.svg).join('');
+  s+='</svg>'; $('cell').innerHTML=s;
+  const I=INFO[S];
+  $('ctitle').textContent={SC:'Simple cubic',BCC:'Body-centred cubic (BCC)',FCC:'Face-centred cubic (FCC)',HCP:'Hexagonal close-packed (HCP), one prism'}[S];
+  $('reads').innerHTML=[[I.n,'Atoms owned (n)'],[I.cn,'Neighbours touching each atom'],[f(I.apf,2),'Packing fraction (APF)'],[f(1-I.apf,2),'Empty space']].map(r=>`<div class="read"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');
+  $('count').innerHTML=`<b>Count:</b> ${I.parts}<br><b>Size:</b> ${I.rel}<br><b>Examples:</b> ${I.ex}`+(V==='plane'?`<br><b>Highlighted:</b> ${S==='FCC'?'a {111} plane, the densest; FCC metals slip on it':S==='BCC'?'a {110} plane, the densest in BCC':S==='HCP'?'the basal plane, the densest in HCP':'a cube face (simple cubic has no close-packed plane)'}`:'');
+}
+// density
+const M=[['Iron (BCC, 20 °C)','BCC',55.845,0.2866,null,7.874],['Iron (BCC, 912 °C)','BCC',55.845,0.2904,null,null],['Iron (FCC, 912 °C)','FCC',55.845,0.3647,null,null],['Chromium','BCC',51.996,0.2885,null,7.19],['Tungsten','BCC',183.84,0.3165,null,19.25],['Molybdenum','BCC',95.95,0.3147,null,10.28],['Aluminum','FCC',26.982,0.4050,null,2.70],['Copper','FCC',63.546,0.3615,null,8.96],['Nickel','FCC',58.693,0.3524,null,8.91],['Gold','FCC',196.97,0.4078,null,19.30],['Silver','FCC',107.87,0.4086,null,10.49],['Lead','FCC',207.2,0.4950,null,11.34],['Magnesium','HCP',24.305,0.3209,0.5211,1.738],['Titanium (α)','HCP',47.867,0.2951,0.4686,4.506],['Zinc','HCP',65.38,0.2665,0.4947,7.14]];
+$('el').innerHTML=M.map((m,i)=>`<option value="${i}">${m[0]} · ${m[1]}</option>`).join('');
+function dens(){const [nm,st,A,a,c,rm]=M[+$('el').value];const n=INFO[st].n;const V=st==='HCP'?1.5*Math.sqrt(3)*a*a*c:a**3;const Vc=V*1e-21;const rho=n*A/(Vc*NA);
+  const R=st==='BCC'?Math.sqrt(3)*a/4:st==='FCC'?Math.sqrt(2)*a/4:a/2;
+  $('dreads').innerHTML=[[st,'Structure'],[n,'Atoms per cell n'],[f(a,4)+(c?' / '+f(c,4):''),st==='HCP'?'a / c, nm':'Lattice parameter a, nm'],[f(R,4),'Atomic radius R, nm'],[f(V,5),'Cell volume, nm³'],[f(rho,2),'Computed density, g/cm³']].map(r=>`<div class="read"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');
+  $('dnote').innerHTML=rm?`Measured: ${rm} g/cm³ (difference ${f(100*(rho-rm)/rm,1)}%).`:`At 912 °C. Volume per atom: ${f(V/n*1000,2)} × 10⁻³ nm³. Compare the BCC and FCC rows.`;
+  if(st!==S){S=st;document.querySelectorAll('#st button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S));draw();}}
+$('el').addEventListener('change',dens);
+document.querySelectorAll('#st button').forEach(b=>b.onclick=()=>{S=b.dataset.s;document.querySelectorAll('#st button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();});
+const VIEW={FCC:[-140,26],BCC:[-125,16],HCP:[-20,52],SC:[-150,24]};
+document.querySelectorAll('#vw button').forEach(b=>b.onclick=()=>{V=b.dataset.v;if(V==='plane'){[yaw,pit]=VIEW[S];$('yaw').value=yaw;$('pit').value=pit;document.querySelectorAll('.knob').forEach(k=>{const i=k.querySelector('input'),o=k.querySelector('output');if(o)o.textContent=f(+i.value,0)+o.dataset.u;});}document.querySelectorAll('#vw button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();});
+document.querySelectorAll('.knob input').forEach(e=>{const o=e.parentElement.querySelector('output');const sh=()=>o.textContent=f(+e.value,0)+o.dataset.u;sh();e.addEventListener('input',()=>{sh();yaw=+$('yaw').value;pit=+$('pit').value;draw();});});
+let drag=null;$('cell').addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,yaw,pit];e.target.setPointerCapture?.(e.pointerId);});
+addEventListener('pointermove',e=>{if(!drag)return;yaw=Math.max(-180,Math.min(180,drag[2]+(e.clientX-drag[0])*0.5));pit=Math.max(-60,Math.min(60,drag[3]+(e.clientY-drag[1])*0.4));$('yaw').value=yaw;$('pit').value=pit;document.querySelectorAll('.knob input').forEach(x=>x.dispatchEvent(new Event('sync')));draw();
+  document.querySelectorAll('.knob').forEach(k=>{const i=k.querySelector('input'),o=k.querySelector('output');if(o)o.textContent=f(+i.value,0)+o.dataset.u;});});
+addEventListener('pointerup',()=>drag=null);
+draw();dens();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+}
+</script></body></html>
