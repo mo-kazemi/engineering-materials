@@ -50,6 +50,10 @@ export const COURSE = {
   "tensile": {
    "name": "Virtual tensile tester",
    "file": "widgets/tensile.html"
+  },
+  "fatigue": {
+   "name": "Hardness, fatigue and creep lab",
+   "file": "widgets/fatigue.html"
   }
  },
  "sessions": [
@@ -575,6 +579,219 @@ export const COURSE = {
     "graded": true,
     "covers": "Two problems like HW1 #1 (life-cycle cost of a note against a coin) and HW1 #3 (density from the unit cell), with new numbers. Closed book, calculator allowed, 10 minutes."
    }
+  },
+  {
+   "id": "S7",
+   "week": 3,
+   "day": "Wed",
+   "date": "2027-02-03",
+   "title": "The tensile test II: ductility, toughness, true stress, Poisson's ratio",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "After the maximum load in a tensile test the engineering stress falls. What does the true stress in the neck (load ÷ actual neck area) do?",
+     "options": [
+      {
+       "k": "A",
+       "t": "Falls too: the metal is failing"
+      },
+      {
+       "k": "B",
+       "t": "Stays constant: the metal has stopped hardening"
+      },
+      {
+       "k": "C",
+       "t": "Keeps rising: the neck area shrinks faster than the load falls"
+      },
+      {
+       "k": "D",
+       "t": "Drops to zero at once"
+      }
+     ]
+    }
+   ],
+   "exit": "Two steels have the same tensile strength. One has 30% elongation, the other 5%. Which would you use for a car's crash box, and which property from today's curve decides it?",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: true stress in the neck"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: true stress and true strain; ductility as %EL and %RA"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: why two measures of ductility?"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 2: resilience, toughness, Poisson's ratio"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: virtual tensile tester, true stress and energy"
+    ],
+    [
+     9,
+     "active",
+     "Pair problem: how much does a loaded rod shrink?"
+    ],
+    [
+     4,
+     "active",
+     "Real world: the yield-to-tensile ratio in building steel"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "tensile",
+   "deck": "slides/week3.pdf#page=2",
+   "quiz": null
+  },
+  {
+   "id": "S8",
+   "week": 3,
+   "day": "Fri",
+   "date": "2027-02-05",
+   "title": "Hardness, impact, fatigue and creep",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "A polished 1045 steel shaft (tensile strength 625 MPa) is bent back and forth at a stress amplitude of 280 MPa, a billion times. What happens?",
+     "options": [
+      {
+       "k": "A",
+       "t": "It breaks: every metal fails eventually under cycling"
+      },
+      {
+       "k": "B",
+       "t": "It never breaks: 280 MPa is below the steel's endurance limit"
+      },
+      {
+       "k": "C",
+       "t": "It yields on the first cycle"
+      },
+      {
+       "k": "D",
+       "t": "It breaks after about 1000 cycles"
+      }
+     ]
+    }
+   ],
+   "exit": "Five identical 1045 specimens were tested at the same stress and failed at five different lives. Give one physical reason why.",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: a billion cycles"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 1: hardness tests and the hardness–strength link"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 2: fatigue (S–N curve, endurance limit, crack growth) and creep (stages, temperature)"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: why do fatigue cracks start at the surface?"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: hardness, fatigue and creep"
+    ],
+    [
+     10,
+     "quiz",
+     "Quiz 2 (from HW2)"
+    ],
+    [
+     4,
+     "active",
+     "Real world: Aloha Airlines Flight 243"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "fatigue",
+   "deck": "slides/week3.pdf#page=14",
+   "quiz": {
+    "title": "Quiz 2",
+    "graded": true,
+    "covers": "Two problems like HW2 #3 (Hall–Petch) and HW2 #4 (reducing tensile test data), with new numbers. Closed book, calculator allowed, 10 minutes."
+   }
+  },
+  {
+   "id": "S9",
+   "week": 3,
+   "day": "Mon",
+   "date": "2027-02-08",
+   "title": "Studio A: qualify a steel from test data",
+   "items": [],
+   "exit": "Your team accepted or rejected a heat of steel today. Which single test result would you check first next time, and why?",
+   "plan": [
+    [
+     3,
+     "talk",
+     "Brief: the specification, the two heats, the deliverable"
+    ],
+    [
+     30,
+     "active",
+     "Teams reduce the test data and check each requirement"
+    ],
+    [
+     10,
+     "active",
+     "Oral checks: two minutes per student, at the table"
+    ],
+    [
+     5,
+     "active",
+     "Teams post accept/reject with one reason"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ]
+   ],
+   "widget": "tensile",
+   "deck": "slides/week3.pdf#page=25",
+   "quiz": null
   }
  ],
  "schedule": [

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hardness, fatigue and creep lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precise bench instrument for an engineering-materials class: calm, exact, inviting to poke.
+   IDEA: a lab instrument panel: live picture of the physics, labelled knobs, big readouts.
+   PICTURE: the physics drawn large (diagram, chart or animation) that responds to every knob.
+   COLOUR and TYPE: course deck palette: navy ink, warm paper, blue signal, orange accent; Space Grotesk + Inter.
+   LAYOUT: title band, then picture beside controls and readouts, then guided tasks; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#F7F6F2,#0F1B2D);--panel:light-dark(#FFFFFF,#16263D);--ink:light-dark(#13233A,#E8EDF4);--mute:light-dark(#5D6878,#9FB0C6);--line:light-dark(#D9DEE6,#2A3D58);--blue:light-dark(#1F5FA8,#7FB0EE);--orange:light-dark(#B8621A,#F0A35A);--teal:light-dark(#2E8B7A,#6FD1BE);--warn:light-dark(#A8322A,#FF8A80);--soft:light-dark(#ECF1F8,#1C304C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px)}h2{font-size:22px}h3{font-size:17px}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.top{background:#13233A;color:#F2F1EC;padding-bottom:22px}
+.top .tag{font-size:14px;color:#BFD0E4;margin:0 0 8px}
+.top p.lead{max-width:70ch;margin:10px 0 0;color:#DCE5F0}
+.wrap{max-width:1240px;margin:0 auto}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig{position:relative;min-height:380px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:grid;gap:14px}
+.knob label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.knob output{font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+select,button,input[type=number]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}.presets button{font-size:14px;min-height:40px}
+.presets button[aria-pressed=true]{background:var(--blue);color:var(--panel);border-color:var(--blue)}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.read{background:var(--soft);border-radius:10px;padding:10px 12px}
+.read b{display:block;font:700 clamp(22px,3vw,28px)/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+.read.big{grid-column:1/-1}.read.big b{font-size:clamp(28px,4vw,38px)}
+.verdict{border-radius:10px;padding:12px 14px;font-weight:600}
+.ok{background:light-dark(#E3F2EE,#173A36);color:var(--teal)}.bad{background:light-dark(#F8E3E1,#3D1F1E);color:var(--warn)}.mid{background:light-dark(#FBEBDC,#3A2A18);color:var(--orange)}
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tasks .card p{margin:8px 0 0}.tasks ol{margin:8px 0 0;padding-left:20px}
+.step{font-size:13px;font-weight:700;color:var(--orange);text-transform:none}
+.note{font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+footer{font-size:14px;color:var(--mute)}
+svg text{font-family:Inter,sans-serif}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.tasks{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+
+<style>.svgbox svg{width:100%;height:auto;display:block}.run{display:flex;gap:8px;flex-wrap:wrap}</style></head><body>
+<header class="band top"><div class="wrap"><p class="tag">ENGR 220 Engineering Materials · Live simulation · S8, S9</p><h1>Hardness, fatigue and creep lab</h1><p class="lead">Three tests every steel certificate and failure report leans on. Press a Brinell ball into a metal and measure the dent. Spin a loaded specimen until it cracks, one specimen at a time, and build an S–N curve with real scatter. Hang a weight on a hot bar and watch it creep to rupture.</p></div></header>
+<main class="band"><div class="wrap">
+<div class="seg" id="tabs" style="margin-bottom:16px"><button type="button" data-t="hard" aria-pressed="true">Hardness</button><button type="button" data-t="fat" aria-pressed="false">Fatigue</button><button type="button" data-t="creep" aria-pressed="false">Creep</button></div>
+<div class="main">
+<div class="card"><h2 id="ftitle"></h2><div id="pic" class="svgbox"></div><div id="plot" class="svgbox" style="margin-top:8px"></div><div class="legend" id="leg"></div></div>
+<div class="ctrl">
+<div class="card ctrl"><h2>Set up</h2><div class="presets" id="mats"></div><div id="knobs" class="ctrl"></div><div class="run" id="run"></div></div>
+<div class="card"><h2>Readings</h2><div class="reads" id="reads"></div><p class="note" id="msg" style="margin:10px 0 0"></p></div>
+</div></div></div></main>
+<section class="band" style="padding-top:0"><div class="wrap tasks">
+<div class="card"><p class="step">Predict</p><h3>Guess first</h3><p>Steel tested at a stress amplitude just below half its tensile strength: does it ever break? Does aluminum at the same fraction of its strength?</p></div>
+<div class="card"><p class="step">Explore</p><h3>Find out</h3><ol><li><b>Hardness:</b> indent each metal; compute HB from the dent and estimate tensile strength with 3.45 × HB.</li><li><b>Fatigue:</b> test five specimens at each of three amplitudes for 1045 steel, then 2024-T3. Where do the runouts start?</li><li><b>Creep:</b> run 316 stainless at 100 MPa and 650 °C, then 700 °C. Read the steady creep rate and time to rupture.</li></ol></div>
+<div class="card"><p class="step">Explain</p><h3>One sentence each</h3><p>Why do five identical specimens at one stress fail at different lives? Why does 50 °C hotter shorten creep life so much more than a 50 MPa higher load might?</p></div>
+</div></section>
+<footer class="band"><div class="wrap">Models, not measurements. Hardness: Brinell, HB = 2F/(πD(D − √(D² − d²))), F in kgf, D = 10 mm; the dent diameter is computed from each material's typical HB plus ±1% reading scatter; UTS ≈ 3.45 HB (MPa) holds for steels only. Fatigue: fully reversed rotating-beam S–N curves; steels: straight line on log axes from 0.9 S<sub>u</sub> at 10³ cycles to the endurance limit S<sub>e</sub> ≈ 0.5 S<sub>u</sub> at 10⁶, flat beyond; aluminum: no endurance limit, fatigue strength 138 MPa at 5 × 10⁸ cycles (2024-T3 data sheet). Each specimen's life is the median life times a log-normal factor (standard deviation 0.25 in log₁₀ N); tests stop at 10⁸ cycles (runout). Creep: steady rate ε̇ = A σⁿ exp(−Q/RT) with n = 5, Q = 280 kJ/mol, A set so that 316 stainless at 100 MPa and 650 °C creeps at 1 × 10⁻⁴ per hour (order of magnitude of published data); rupture by Monkman–Grant, ε̇·t<sub>r</sub> = 0.05; primary stage 0.5% strain; ±3% reading noise.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color||'#888';};
+const C=()=>({ink:css('--ink'),mute:css('--mute'),line:css('--line'),blue:css('--blue'),org:css('--orange'),teal:css('--teal'),warn:css('--warn'),soft:css('--soft'),panel:css('--panel')});
+const fmt=(v,d=0)=>Number.isFinite(v)?v.toFixed(d):'…';
+const reads=(id,R)=>{$(id).innerHTML=R.map(r=>`<div class="read${r[2]?' big':''}"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');};
+function axes(o){ // o: {W,H,ml,mr,mt,mb,xmin,xmax,ymin,ymax,xlog,ylog,xl,yl,xt,yt,xf,yf}
+  const c=C(); const lx=v=>o.xlog?Math.log10(v):v, ly=v=>o.ylog?Math.log10(v):v;
+  const X=v=>o.ml+(lx(v)-lx(o.xmin))/(lx(o.xmax)-lx(o.xmin))*(o.W-o.ml-o.mr), Y=v=>o.H-o.mb-(ly(v)-ly(o.ymin))/(ly(o.ymax)-ly(o.ymin))*(o.H-o.mt-o.mb);
+  let s=`<svg viewBox="0 0 ${o.W} ${o.H}" role="img" aria-label="${o.aria||'chart'}">`;
+  for(const v of o.yt){s+=`<line x1="${o.ml}" x2="${o.W-o.mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c.line}"/><text x="${o.ml-6}" y="${Y(v)+6}" font-size="17" fill="${c.mute}" text-anchor="end">${(o.yf||String)(v)}</text>`;}
+  for(const v of o.xt){s+=`<text x="${X(v)}" y="${o.H-o.mb+24}" font-size="17" fill="${c.mute}" text-anchor="middle">${(o.xf||String)(v)}</text>`;}
+  s+=`<text x="${(o.ml+o.W-o.mr)/2}" y="${o.H-8}" font-size="18" fill="${c.ink}" text-anchor="middle">${o.xl}</text><text transform="translate(18 ${(o.H-o.mb+o.mt)/2}) rotate(-90)" font-size="18" fill="${c.ink}" text-anchor="middle">${o.yl}</text>`;
+  return {s,X,Y,c}; }
+const sup=n=>String(n).split('').map(ch=>'⁰¹²³⁴⁵⁶⁷⁸⁹⁻'['0123456789-'.indexOf(ch)]).join('');
+const pow10=v=>'10'+sup(Math.round(Math.log10(v)));
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const MAT={
+ hard:{s1020:['1020 steel, hot rolled',111,3000,395,1],s4140:['4140 steel, quenched and tempered',302,3000,1020,1],al:['6061-T6 aluminum',95,500,310,0],cu:['Copper, annealed',45,500,220,0]},
+ fat:{s1045:['1045 steel (S_u 625 MPa)',625,1],s4340:['4340 steel (S_u 1080 MPa)',1080,1],al:['2024-T3 aluminum (S_u 483 MPa)',483,0]},
+ creep:{ss316:['316 stainless steel',1],cr:['2.25Cr–1Mo steel',0.3]}};
+let tab='hard',mat='s1020',S={};
+function knob(id,label,min,max,step,val,fmtf){return `<div class="knob"><label for="${id}">${label} <output id="${id}o"></output></label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;}
+function bindKnobs(f){document.querySelectorAll('#knobs input').forEach(e=>{const sh=()=>{$(e.id+'o').textContent=f(e.id,+e.value);};sh();e.oninput=()=>{sh();if(S.onknob)S.onknob();};});}
+function setTab(t){tab=t;mat=Object.keys(MAT[t])[0];document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+ $('mats').innerHTML=Object.entries(MAT[t]).map(([k,v])=>`<button type="button" data-k="${k}">${v[0]}</button>`).join('');
+ document.querySelectorAll('#mats button').forEach(b=>b.onclick=()=>{mat=b.dataset.k;init();});init();}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+function marks(){document.querySelectorAll('#mats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===mat));}
+// ---------------- hardness
+function hbFromD(F,D,d){return 2*F/(Math.PI*D*(D-Math.sqrt(D*D-d*d)));}
+function dFromHB(F,D,hb){let lo=0.1,hi=D*0.99;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(hbFromD(F,D,m)>hb)lo=m;else hi=m;}return (lo+hi)/2;}
+function initHard(){const m=MAT.hard[mat];S={t:0,going:false,d:dFromHB(m[2],10,m[1])*(1+0.01*gauss()),done:false};
+ $('ftitle').textContent='Brinell hardness: 10 mm ball, load '+m[2]+' kgf';$('knobs').innerHTML='';$('leg').innerHTML='';
+ $('run').innerHTML='<button type="button" id="go">Press the ball</button>';$('go').onclick=()=>{S.going=true;S.t=0;S.done=false;};}
+function drawHard(){const m=MAT.hard[mat],c=C();if(S.going){S.t=Math.min(1,S.t+0.012);if(S.t>=1){S.going=false;S.done=true;}}
+ const W=900,H=420,cx=450,sy=230,R=150,dpx=S.d/10*2*R; const depth=R-Math.sqrt(R*R-(dpx/2)**2); const pen=S.t<0.7?S.t/0.7:1-(S.t-0.7)/0.3*0.15; const ballY=sy-R+depth*pen-(S.done?60:0)*(S.done?1:0);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ball pressing into a metal block"><rect x="60" y="${sy}" width="${W-120}" height="${H-sy-20}" fill="#9AA4B2" stroke="${c.ink}"/>`;
+ const show=S.t>0.05||S.done; const dd=dpx*Math.min(1,(S.t>0.7||S.done)?1:S.t/0.7);const dep=depth*Math.min(1,(S.t>0.7||S.done)?1:S.t/0.7);
+ if(show) s+=`<path d="M ${cx-dd/2} ${sy} A ${R} ${R} 0 0 0 ${cx+dd/2} ${sy} Z" fill="${c.panel}" stroke="${c.ink}"/>`;
+ s+=`<circle cx="${cx}" cy="${S.done?sy-R-40:ballY}" r="${R}" fill="#C9CED6" stroke="${c.ink}" opacity="0.9"/><rect x="${cx-30}" y="0" width="60" height="${Math.max(0,(S.done?sy-2*R-40:ballY-R))}" fill="#13233A"/>`;
+ if(S.done){s+=`<line x1="${cx-dd/2}" x2="${cx+dd/2}" y1="${sy+40}" y2="${sy+40}" stroke="${c.org}" stroke-width="3"/><text x="${cx}" y="${sy+72}" fill="${c.ink}" font-size="20" text-anchor="middle">dent diameter d = ${S.d.toFixed(2)} mm</text>`;}
+ s+='</svg>';$('pic').innerHTML=s;$('plot').innerHTML='';
+ const hb=S.done?hbFromD(m[2],10,S.d):NaN;
+ reads('reads',[[S.done?S.d.toFixed(2)+' mm':'…','Dent diameter d (microscope)'],[fmt(hb),'HB from the formula'],[String(m[1]),'Data-sheet HB'],[S.done?(m[4]?fmt(3.45*hb):'not for Al/Cu'):'…','UTS ≈ 3.45 HB, MPa'],[String(m[3]),'Data-sheet UTS, MPa']]);
+ $('msg').innerHTML='HB = 2F / (πD(D − √(D² − d²))), F in kgf, D and d in mm. Softer metals take a 500 kgf load so the dent stays between 2.4 and 6 mm.';}
+// ---------------- fatigue
+function snMedian(Sa){const m=MAT.fat[mat],Su=m[1];if(m[2]){const Se=0.5*Su,S3=0.9*Su;if(Sa<=Se)return Infinity;const b=Math.log10(S3/Se)/3;return Math.pow(10,3+Math.log10(S3/Sa)/b);}
+ const S3=0.9*Su,S8=138,b=Math.log10(S3/S8)/(Math.log10(5e8)-3);return Math.pow(10,3+Math.log10(S3/Sa)/b);}
+function snS(N){const m=MAT.fat[mat],Su=m[1];const S3=0.9*Su;if(m[2]){const Se=0.5*Su;if(N>=1e6)return Se;return S3*Math.pow(Se/S3,(Math.log10(N)-3)/3);}return S3*Math.pow(138/S3,(Math.log10(N)-3)/(Math.log10(5e8)-3));}
+function initFat(){const m=MAT.fat[mat];S={pts:[],ang:0,running:null};$('ftitle').textContent='Rotating-beam fatigue test (fully reversed)';
+ $('knobs').innerHTML=knob('sa','Stress amplitude',0.3,0.95,0.01,0.6);bindKnobs((id,v)=>`${(v*m[1]).toFixed(0)} MPa (${(100*v).toFixed(0)}% of S_u)`);
+ $('run').innerHTML='<button type="button" id="go">Test one specimen</button><button type="button" id="five">Test five</button><button type="button" id="clr">Clear</button>';
+ $('go').onclick=()=>start(1);$('five').onclick=()=>start(5);$('clr').onclick=()=>{S.pts=[];};
+ $('leg').innerHTML=`<span><i style="background:${C().blue}"></i>Median S–N curve (theory)</span><span><i style="background:${C().org}"></i>Your specimens (○ broke, → runout)</span>`;}
+function start(n){const m=MAT.fat[mat];const Sa=+$('sa').value*m[1];const med=snMedian(Sa);const q=[];for(let i=0;i<n;i++){let N=med*Math.pow(10,0.25*gauss());q.push({Sa,N:Math.min(N,1e8),run:!(N<1e8)});}S.queue=q;next();}
+function next(){if(!S.queue||!S.queue.length){S.running=null;return;}S.running={...S.queue.shift(),n:0};}
+function drawFat(){const m=MAT.fat[mat],c=C();if(S.running){const r=S.running;r.n=Math.min(r.N,r.n+Math.max(50,r.N/90));S.ang+=0.5;if(r.n>=r.N){S.pts.push({Sa:r.Sa,N:r.N,run:r.run});next();}}
+ const W=900,H=200;const r=S.running;const crack=r?Math.pow(r.n/r.N,6):0;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Spinning specimen"><rect x="60" y="70" width="110" height="60" rx="6" fill="#13233A"/><rect x="730" y="70" width="110" height="60" rx="6" fill="#13233A"/>`;
+ const stripes=[];for(let k=0;k<12;k++){const x=170+((k*47+S.ang*30)%560);stripes.push(`<line x1="${x}" x2="${x+10}" y1="${84}" y2="${116}" stroke="#7d8794" stroke-width="3"/>`);}
+ s+=`<path d="M170 78 Q450 92 730 78 L730 122 Q450 108 170 122 Z" fill="#AEB6C1" stroke="${c.ink}"/>${stripes.join('')}`;
+ if(crack>0.02) s+=`<line x1="450" x2="450" y1="${92}" y2="${92+16*crack}" stroke="${c.warn}" stroke-width="3"/>`;
+ s+=`<path d="M450 140 l-14 34 h28 Z" fill="${c.org}"/><text x="450" y="196" font-size="17" fill="${c.ink}" text-anchor="middle">load</text>`;
+ s+=`<text x="450" y="40" font-size="20" fill="${c.ink}" text-anchor="middle">${r?'Cycles: '+Math.round(r.n).toLocaleString('en-US'):(S.pts.length?'Last: '+(S.pts[S.pts.length-1].run?'runout at 10⁸':Math.round(S.pts[S.pts.length-1].N).toLocaleString('en-US')+' cycles'):'Ready')}</text></svg>`;
+ $('pic').innerHTML=s;
+ const o={W:900,H:400,ml:80,mr:20,mt:16,mb:60,xmin:1e3,xmax:1e9,ymin:0,ymax:m[1],xlog:1,xl:'Cycles to failure N (log scale)',yl:'Stress amplitude (MPa)',xt:[1e3,1e4,1e5,1e6,1e7,1e8,1e9],xf:pow10,yt:[0,0.25,0.5,0.75,1].map(f=>Math.round(f*m[1]))};
+ const A=axes(o);let p=A.s;const pts=[];for(let k=0;k<=120;k++){const N=Math.pow(10,3+6*k/120);pts.push([N,snS(N)]);}p+=`<polyline points="${pts.map(q=>A.X(q[0])+','+A.Y(q[1])).join(' ')}" fill="none" stroke="${c.blue}" stroke-width="3"/>`;
+ for(const q of S.pts){p+=q.run?`<text x="${A.X(q.N)}" y="${A.Y(q.Sa)+6}" font-size="20" fill="${c.org}">→</text>`:`<circle cx="${A.X(q.N)}" cy="${A.Y(q.Sa)}" r="6" fill="none" stroke="${c.org}" stroke-width="2.5"/>`;}
+ $('plot').innerHTML=p+'</svg>';
+ const Sa=+$('sa').value*m[1];const med=snMedian(Sa);const here=S.pts.filter(q=>Math.abs(q.Sa-Sa)<1&&!q.run);const gm=here.length?Math.pow(10,here.reduce((a,q)=>a+Math.log10(q.N),0)/here.length):NaN;
+ const big=v=>!Number.isFinite(v)?'∞ (below S_e)':v>=1e6?(v/1e6).toFixed(2)+' M':(v/1e3).toFixed(0)+' k';
+ reads('reads',[[big(med),'Median life from the S–N curve'],[here.length?big(gm):'…',`Your median (geometric mean, ${here.length} broke)`],[String(S.pts.filter(q=>Math.abs(q.Sa-Sa)<1&&q.run).length),'Runouts at this stress'],[m[2]?(0.5*m[1]).toFixed(0)+' MPa':'none','Endurance limit S_e']]);
+ $('msg').innerHTML=m[2]?'Steels below about half their tensile strength do not fail, however many cycles (the endurance limit).':'Aluminum has no endurance limit: design to a fatigue strength at a stated number of cycles (138 MPa at 5 × 10⁸ for 2024-T3).';}
+// ---------------- creep
+function initCreep(){S={t:0,data:[],running:false,broke:false};$('ftitle').textContent='Creep test: constant load at high temperature';
+ $('knobs').innerHTML=knob('sig','Stress',40,200,5,100)+knob('T','Temperature',550,750,10,650);bindKnobs((id,v)=>id==='sig'?v+' MPa':v+' °C');
+ S.onknob=()=>{S.t=0;S.data=[];S.running=false;S.broke=false;};
+ $('run').innerHTML='<button type="button" id="go">Start test</button><button type="button" id="rs">New specimen</button>';$('go').onclick=()=>{if(!S.broke)S.running=!S.running;};$('rs').onclick=S.onknob;
+ $('leg').innerHTML=`<span><i style="background:${C().blue}"></i>Measured strain</span><span><i style="background:${C().org}"></i>Steady-state slope fitted to your data</span>`;}
+function rate(){const f=MAT.creep[mat][1];const s=+$('sig').value,T=+$('T').value+273.15;const A=1e-4/(Math.pow(100,5)*Math.exp(-280000/(8.314*923.15)));return f*A*Math.pow(s,5)*Math.exp(-280000/(8.314*T));}
+function strain(t,er,tr){return 0.005*(1-Math.exp(-t/(0.08*tr)))+er*t+0.03*Math.pow(t/tr,10);}
+function drawCreep(){const c=C(),er=rate(),tr=0.05/er;if(S.running){for(let k=0;k<3;k++){S.t+=tr/400;const e=strain(S.t,er,tr)*(1+0.03*gauss()*0.2);S.data.push([S.t,e]);if(S.t>=tr){S.running=false;S.broke=true;break;}}}
+ const W=900,H=200;const e=S.data.length?S.data[S.data.length-1][1]:0;const len=300*(1+e*4);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Hot specimen under load"><rect x="250" y="20" width="400" height="160" rx="14" fill="${c.soft}" stroke="${c.line}"/><text x="262" y="44" font-size="16" fill="${c.mute}">furnace ${$('T').value} °C</text>`;
+ s+=`<rect x="${450-len/2}" y="95" width="${S.broke?len/2-6:len}" height="14" fill="${S.broke?'#9AA4B2':'#D9822B'}"/>`+(S.broke?`<rect x="${450+6}" y="95" width="${len/2-6}" height="14" fill="#9AA4B2"/>`:'')+`<rect x="40" y="80" width="${450-len/2-40}" height="44" fill="#13233A"/><rect x="${450+len/2}" y="80" width="${860-450-len/2}" height="44" fill="#13233A"/><text x="830" y="70" font-size="17" fill="${c.ink}" text-anchor="end">${$('sig').value} MPa →</text></svg>`;
+ $('pic').innerHTML=s;
+ const ymax=0.08,o={W:900,H:400,ml:80,mr:20,mt:16,mb:60,xmin:0,xmax:tr*1.05,ymin:0,ymax,xl:'Time (hours)',yl:'Creep strain (%)',xt:[0,0.25,0.5,0.75,1].map(f=>f*tr*1.05),xf:v=>v>=1000?(v/1000).toFixed(1)+'k':v.toFixed(0),yt:[0,0.02,0.04,0.06,0.08],yf:v=>(100*v).toFixed(0)};
+ const A=axes(o);let p=A.s;const d=S.data.filter(q=>q[1]<ymax);if(d.length>1)p+=`<polyline points="${d.map(q=>A.X(q[0])+','+A.Y(q[1])).join(' ')}" fill="none" stroke="${c.blue}" stroke-width="3"/>`;
+ let fit=NaN;const mid=S.data.filter(q=>q[0]>0.3*tr&&q[0]<0.6*tr);if(mid.length>5){const n=mid.length,sx=mid.reduce((a,q)=>a+q[0],0),sy=mid.reduce((a,q)=>a+q[1],0),sxx=mid.reduce((a,q)=>a+q[0]*q[0],0),sxy=mid.reduce((a,q)=>a+q[0]*q[1],0);fit=(n*sxy-sx*sy)/(n*sxx-sx*sx);const b=(sy-fit*sx)/n;p+=`<line x1="${A.X(0)}" y1="${A.Y(b)}" x2="${A.X(tr)}" y2="${A.Y(Math.min(ymax,b+fit*tr))}" stroke="${c.org}" stroke-dasharray="7 5" stroke-width="2"/>`;}
+ $('plot').innerHTML=p+'</svg>';const T=+$('T').value+273.15;
+ reads('reads',[[er.toExponential(2),'Steady rate from the model, per hour'],[Number.isFinite(fit)?fit.toExponential(2):'…','Steady rate fitted to your data'],[S.broke?fmt(S.t,0)+' h':'…','Time to rupture (measured)'],[fmt(tr,0)+' h','Monkman–Grant: 0.05 / rate'],[S.broke?(T*(20+Math.log10(S.t))/1000).toFixed(1):'…','Larson–Miller P = T(20 + log t_r)/1000']]);
+ $('msg').innerHTML='Primary creep (rate falls), secondary or steady state (constant rate), tertiary (necking and voids: rate rises to rupture).';}
+function init(){marks();({hard:initHard,fat:initFat,creep:initCreep})[tab]();}
+function loop(){({hard:drawHard,fat:drawFat,creep:drawCreep})[tab]();requestAnimationFrame(loop);}
+window.labState=()=>({tab,mat,S});window.labTab=setTab;
+const q=new URLSearchParams(location.search);setTab(q.get('tab')&&MAT[q.get('tab')]?q.get('tab'):'hard');loop();
+
+}
+</script></body></html>
