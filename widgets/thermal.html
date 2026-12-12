@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thermal expansion, thermal stress and heat flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precise bench instrument for an engineering-materials class: calm, exact, inviting to poke.
+   IDEA: a lab instrument panel: live picture of the physics, labelled knobs, big readouts.
+   PICTURE: the physics drawn large (diagram, chart or animation) that responds to every knob.
+   COLOUR and TYPE: course deck palette: navy ink, warm paper, blue signal, orange accent; Space Grotesk + Inter.
+   LAYOUT: title band, then picture beside controls and readouts, then guided tasks; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#F7F6F2,#0F1B2D);--panel:light-dark(#FFFFFF,#16263D);--ink:light-dark(#13233A,#E8EDF4);--mute:light-dark(#5D6878,#9FB0C6);--line:light-dark(#D9DEE6,#2A3D58);--blue:light-dark(#1F5FA8,#7FB0EE);--orange:light-dark(#B8621A,#F0A35A);--teal:light-dark(#2E8B7A,#6FD1BE);--warn:light-dark(#A8322A,#FF8A80);--soft:light-dark(#ECF1F8,#1C304C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px)}h2{font-size:22px}h3{font-size:17px}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.top{background:#13233A;color:#F2F1EC;padding-bottom:22px}
+.top .tag{font-size:14px;color:#BFD0E4;margin:0 0 8px}
+.top p.lead{max-width:70ch;margin:10px 0 0;color:#DCE5F0}
+.wrap{max-width:1240px;margin:0 auto}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig{position:relative;min-height:380px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:grid;gap:14px}
+.knob label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.knob output{font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+select,button,input[type=number]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}.presets button{font-size:14px;min-height:40px}
+.presets button[aria-pressed=true]{background:var(--blue);color:var(--panel);border-color:var(--blue)}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.read{background:var(--soft);border-radius:10px;padding:10px 12px}
+.read b{display:block;font:700 clamp(22px,3vw,28px)/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+.read.big{grid-column:1/-1}.read.big b{font-size:clamp(28px,4vw,38px)}
+.verdict{border-radius:10px;padding:12px 14px;font-weight:600}
+.ok{background:light-dark(#E3F2EE,#173A36);color:var(--teal)}.bad{background:light-dark(#F8E3E1,#3D1F1E);color:var(--warn)}.mid{background:light-dark(#FBEBDC,#3A2A18);color:var(--orange)}
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tasks .card p{margin:8px 0 0}.tasks ol{margin:8px 0 0;padding-left:20px}
+.step{font-size:13px;font-weight:700;color:var(--orange);text-transform:none}
+.note{font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+footer{font-size:14px;color:var(--mute)}
+svg text{font-family:Inter,sans-serif}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.tasks{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+
+<style>.svgbox svg{width:100%;height:auto;display:block}.run{display:flex;gap:8px;flex-wrap:wrap}</style></head><body>
+<header class="band top"><div class="wrap"><p class="tag">ENGR 220 Engineering Materials · Live simulation · S12</p><h1>Thermal expansion, thermal stress and heat flow</h1><p class="lead">Heat a bar that is free to grow, then the same bar locked between two walls. Bond two metals and watch the strip curl. Put a hot plate against a wall of copper, steel, glass or foam and watch heat soak through it, step by step.</p></div></header>
+<main class="band"><div class="wrap">
+<div class="seg" id="tabs" style="margin-bottom:16px"><button type="button" data-t="bar" aria-pressed="true">Constrained bar</button><button type="button" data-t="bi" aria-pressed="false">Bimetal strip</button><button type="button" data-t="cond" aria-pressed="false">Heat conduction</button></div>
+<div class="main">
+<div class="card"><h2 id="ftitle"></h2><div id="pic" class="svgbox"></div><div id="plot" class="svgbox" style="margin-top:8px"></div><div class="legend" id="leg"></div></div>
+<div class="ctrl"><div class="card ctrl"><h2>Set up</h2><div class="presets" id="mats"></div><div id="knobs" class="ctrl"></div><div class="run" id="run"></div></div>
+<div class="card"><h2>Readings</h2><div class="reads" id="reads"></div><p class="note" id="msg" style="margin:10px 0 0"></p></div></div></div></div></main>
+<section class="band" style="padding-top:0"><div class="wrap tasks">
+<div class="card"><p class="step">Predict</p><h3>Guess first</h3><p>A steel rail and an aluminum bar of the same size are both locked between walls and heated 30 °C. Which is stressed more?</p></div>
+<div class="card"><p class="step">Explore</p><h3>Find out</h3><ol><li><b>Bar:</b> heat steel, aluminum and glass by 30 °C, free and then locked. Read the strain and the stress. When does the bar buckle?</li><li><b>Bimetal:</b> brass on steel; heat by 50 °C. Which way does it curl?</li><li><b>Conduction:</b> 20 mm slabs of copper, steel, glass and foam. How long until the cold face warms halfway?</li></ol></div>
+<div class="card"><p class="step">Explain</p><h3>One sentence each</h3><p>Why does a stiff, low-expansion material sometimes carry more thermal stress than a soft, high-expansion one? Why does a thin slab reach steady state four times faster than one twice as thick?</p></div>
+</div></section>
+<footer class="band"><div class="wrap">Physics models. Bar: free strain αΔT; fully constrained stress σ = −EαΔT (compression on heating); the bar buckles when the compressive force exceeds the Euler load π²EI/(KL)² with fixed ends (K = 0.5), for the bar drawn (1.0 m long, 20 mm square). Bimetal: two bonded strips of equal thickness h/2; curvature computed from force and moment balance with each layer's E, compared with Timoshenko's equal-modulus estimate κ ≈ 3Δα ΔT/(2h). Conduction: a slab of thickness L, hot face stepped to 100 °C, cold face held at 20 °C, solved by explicit finite differences (40 nodes); the steady heat flux is compared with Fourier's law q = k ΔT/L, and the time scale with L²/α. Property values are typical room-temperature values (CRC Handbook, MatWeb).</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color||'#888';};
+const C=()=>({ink:css('--ink'),mute:css('--mute'),line:css('--line'),blue:css('--blue'),org:css('--orange'),teal:css('--teal'),warn:css('--warn'),soft:css('--soft'),panel:css('--panel')});
+const fmt=(v,d=0)=>Number.isFinite(v)?v.toFixed(d):'…';
+const reads=(id,R)=>{$(id).innerHTML=R.map(r=>`<div class="read${r[2]?' big':''}"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');};
+function axes(o){ // o: {W,H,ml,mr,mt,mb,xmin,xmax,ymin,ymax,xlog,ylog,xl,yl,xt,yt,xf,yf}
+  const c=C(); const lx=v=>o.xlog?Math.log10(v):v, ly=v=>o.ylog?Math.log10(v):v;
+  const X=v=>o.ml+(lx(v)-lx(o.xmin))/(lx(o.xmax)-lx(o.xmin))*(o.W-o.ml-o.mr), Y=v=>o.H-o.mb-(ly(v)-ly(o.ymin))/(ly(o.ymax)-ly(o.ymin))*(o.H-o.mt-o.mb);
+  let s=`<svg viewBox="0 0 ${o.W} ${o.H}" role="img" aria-label="${o.aria||'chart'}">`;
+  for(const v of o.yt){s+=`<line x1="${o.ml}" x2="${o.W-o.mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c.line}"/><text x="${o.ml-6}" y="${Y(v)+6}" font-size="17" fill="${c.mute}" text-anchor="end">${(o.yf||String)(v)}</text>`;}
+  for(const v of o.xt){s+=`<text x="${X(v)}" y="${o.H-o.mb+24}" font-size="17" fill="${c.mute}" text-anchor="middle">${(o.xf||String)(v)}</text>`;}
+  s+=`<text x="${(o.ml+o.W-o.mr)/2}" y="${o.H-8}" font-size="18" fill="${c.ink}" text-anchor="middle">${o.xl}</text><text transform="translate(18 ${(o.H-o.mb+o.mt)/2}) rotate(-90)" font-size="18" fill="${c.ink}" text-anchor="middle">${o.yl}</text>`;
+  return {s,X,Y,c}; }
+const sup=n=>String(n).split('').map(ch=>'⁰¹²³⁴⁵⁶⁷⁸⁹⁻'['0123456789-'.indexOf(ch)]).join('');
+const pow10=v=>'10'+sup(Math.round(Math.log10(v)));
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+// name, E GPa, alpha 1e-6/K, k W/mK, rho kg/m3, cp J/kgK, yield MPa
+const P={steel:['Carbon steel',200,11.7,51,7850,486,350],al:['Aluminum 6061',68.9,23.6,167,2700,896,276],cu:['Copper',115,16.5,390,8960,385,70],brass:['Brass (C26000)',110,19.9,120,8530,375,100],glass:['Soda-lime glass',72,9.0,1.0,2500,840,50],invar:['Invar (Fe-36Ni)',141,1.2,10,8100,515,280],foam:['Polystyrene foam',0.005,70,0.035,30,1300,0.2],brick:['Clay brick',15,6,0.7,1900,840,10]};
+const TABS={bar:['steel','al','cu','glass','invar'],bi:['brass','al','cu','steel'],cond:['cu','al','steel','glass','brick','foam']};
+let tab='bar',mat='steel',S={};
+function knob(id,label,min,max,step,val){return `<div class="knob"><label for="${id}">${label} <output id="${id}o"></output></label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;}
+function bindKnobs(f){document.querySelectorAll('#knobs input').forEach(e=>{const sh=()=>{$(e.id+'o').textContent=f(e.id,+e.value);};sh();e.oninput=()=>{sh();if(S.onknob)S.onknob();};});}
+function setTab(t){tab=t;mat=TABS[t][0];document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+ $('mats').innerHTML=TABS[t].map(k=>`<button type="button" data-k="${k}">${P[k][0]}${t==='bi'?' on steel':''}</button>`).join('');
+ document.querySelectorAll('#mats button').forEach(b=>b.onclick=()=>{mat=b.dataset.k;init();});init();}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+// ---- bar
+function initBar(){S={dT:0,target:30,locked:true,onknob:()=>{S.target=+$('dT').value;}};$('ftitle').textContent='A 1.0 m bar, 20 mm square, heated';
+ $('knobs').innerHTML=knob('dT','Temperature rise ΔT',0,200,5,30);bindKnobs((id,v)=>v+' °C');
+ $('run').innerHTML='<div class="seg" id="lk"><button type="button" data-l="0" aria-pressed="false">Free to expand</button><button type="button" data-l="1" aria-pressed="true">Locked between walls</button></div>';
+ document.querySelectorAll('#lk button').forEach(b=>b.onclick=()=>{S.locked=b.dataset.l==='1';document.querySelectorAll('#lk button').forEach(x=>x.setAttribute('aria-pressed',x===b));});$('leg').innerHTML='';}
+function drawBar(){const p=P[mat],c=C();S.dT+= (S.target-S.dT)*0.06;const E=p[1]*1e3,a=p[2]*1e-6,eps=a*S.dT,sig=E*eps;const I=Math.pow(20,4)/12,A=400,Pcr=Math.PI**2*E*I/Math.pow(0.5*1000,2),Fcr=Pcr/A;const buck=S.locked&&sig>Fcr;
+ const W=900,H=260,x0=120,x1=780;let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Heated bar"><rect x="${x0-40}" y="40" width="40" height="160" fill="#13233A"/>`;
+ const grow=(x1-x0)*eps*120;const hue=Math.min(1,S.dT/200);const col=`rgb(${Math.round(150+105*hue)},${Math.round(160-60*hue)},${Math.round(178-120*hue)})`;
+ if(S.locked){s+=`<rect x="${x1}" y="40" width="40" height="160" fill="#13233A"/>`;const amp=buck?Math.min(60,20+(sig/Fcr-1)*80):0;let d=`M ${x0} 110`;for(let i=1;i<=40;i++){const x=x0+(x1-x0)*i/40;d+=` L ${x} ${110-amp*Math.sin(Math.PI*i/40)**2}`;}s+=`<path d="${d} L ${x1} 130 ${(()=>{let r='';for(let i=40;i>=0;i--){const x=x0+(x1-x0)*i/40;r+=` L ${x} ${130-amp*Math.sin(Math.PI*i/40)**2}`;}return r;})()} Z" fill="${col}" stroke="${c.ink}"/>`;}
+ else s+=`<rect x="${x0}" y="110" width="${x1-x0+grow}" height="20" fill="${col}" stroke="${c.ink}"/><line x1="${x1}" x2="${x1}" y1="90" y2="150" stroke="${c.org}" stroke-dasharray="4 3"/><text x="${x1+6}" y="86" font-size="17" fill="${c.ink}">original end (growth ×120)</text>`;
+ s+=`<text x="${x0}" y="240" font-size="19" fill="${c.ink}">${S.locked?(buck?'Buckled: the compressive force passed the Euler load':'Locked: the walls push back, compressive stress'):'Free: it grows, no stress'}</text></svg>`;$('pic').innerHTML=s;$('plot').innerHTML='';
+ reads('reads',[[(1e3*eps).toFixed(3)+' mm','Free growth of 1.0 m, αΔT·L'],[S.locked?'−'+fmt(sig,1)+' MPa':'0 MPa','Stress, −EαΔT if locked'],[fmt(Fcr,0)+' MPa','Euler buckling stress (fixed ends)'],[String(p[6]),'Yield or fracture strength, MPa'],[(E*a).toFixed(2)+' MPa/°C','Stress per degree, Eα']]);
+ $('msg').innerHTML=S.locked&&sig>p[6]?'<b>The thermal stress is above the yield or fracture strength.</b>':'σ = E α ΔT does not depend on the bar\'s length or area.';}
+// ---- bimetal
+function initBi(){S={dT:0,onknob:null};$('ftitle').textContent='Bimetal strip: '+P[mat][0]+' bonded to steel, 100 mm long, 1 mm thick';
+ $('knobs').innerHTML=knob('dT','Temperature change ΔT',-100,150,5,50);bindKnobs((id,v)=>v+' °C');$('run').innerHTML='';$('leg').innerHTML='';}
+function curv(dT){const p1=P[mat],p2=P.steel,h=1e-3,t=h/2,E1=p1[1]*1e9,E2=p2[1]*1e9,da=(p1[2]-p2[2])*1e-6;
+ // exact solution for two layers width b: Timoshenko general formula
+ const m=1,n=E1/E2;const k=6*da*dT*(1+m)**2/(h*(3*(1+m)**2+(1+m*n)*(m*m+1/(m*n))));return k;}
+function drawBi(){const c=C(),dT=+$('dT').value;S.dT+=(dT-S.dT)*0.08;const k=curv(S.dT),h=1e-3,kT=3*(P[mat][2]-P.steel[2])*1e-6*S.dT/(2*h);const L=0.1;
+ const W=900,H=360,sc=5000,x0=160,y0=300;let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bimetal strip"><rect x="${x0-40}" y="${y0-180}" width="40" height="60" fill="#13233A"/>`;
+ const pts=(off)=>{const r=[];for(let i=0;i<=60;i++){const sArc=L*i/60;let x,y;if(Math.abs(k)<1e-6){x=sArc;y=0;}else{x=Math.sin(k*sArc)/k;y=(1-Math.cos(k*sArc))/k;}r.push([x0+sc*x,y0-150+5*sc*y-off]);}return r;};
+ const top=pts(12),mid=pts(0),bot=pts(-12);s+=`<polygon points="${[...top,...mid.slice().reverse()].map(p=>p.join(',')).join(' ')}" fill="#D9A441" stroke="${c.ink}"/><polygon points="${[...mid,...bot.slice().reverse()].map(p=>p.join(',')).join(' ')}" fill="#9AA4B2" stroke="${c.ink}"/>`;
+ const tip=mid[mid.length-1];s+=`<text x="40" y="40" font-size="19" fill="${c.ink}">top: ${P[mat][0]} · bottom: steel · deflection drawn ×5, thickness not to scale</text></svg>`;$('pic').innerHTML=s;$('plot').innerHTML='';
+ const defl=Math.abs(k)<1e-9?0:(1-Math.cos(k*L))/k;
+ reads('reads',[[fmt(k,2)+' /m','Curvature, layered-beam balance'],[fmt(kT,2)+' /m','Equal-modulus estimate 3ΔαΔT/2h'],[fmt(1e3*defl,2)+' mm','Tip deflection of the 100 mm strip'],[((P[mat][2]-P.steel[2])).toFixed(1)+' ×10⁻⁶/K','Expansion mismatch Δα']]);
+ $('msg').innerHTML='The higher-expansion layer ends up on the outside of the curve when heated. Thermostats and circuit breakers use this.';}
+// ---- conduction
+function initCond(){const N=41;S={N,T:new Float64Array(N).fill(20),t:0,hist:[],run:true};S.T[0]=100;S.onknob=()=>{S.T.fill(20);S.T[0]=100;S.t=0;S.hist=[];};
+ $('ftitle').textContent='Heat flow through a slab: hot face 100 °C, cold face held at 20 °C';$('knobs').innerHTML=knob('L','Slab thickness L',5,100,5,20);bindKnobs((id,v)=>v+' mm');
+ $('run').innerHTML='<button type="button" id="rs">Restart</button>';$('rs').onclick=S.onknob;$('leg').innerHTML=`<span><i style="background:${C().blue}"></i>Temperature through the slab now</span><span><i style="background:${C().org}"></i>Steady-state straight line</span>`;}
+function drawCond(){const p=P[mat],c=C(),L=+$('L').value/1000,a=p[3]/(p[4]*p[5]),N=S.N,dx=L/(N-1),tau=L*L/a;const dt=0.4*dx*dx/a;const steps=Math.max(1,Math.round(tau/400/dt));
+ for(let k=0;k<steps;k++){const T=S.T,Tn=T.slice();for(let i=1;i<N-1;i++)Tn[i]=T[i]+a*dt/(dx*dx)*(T[i+1]-2*T[i]+T[i-1]);Tn[0]=100;Tn[N-1]=20;S.T=Tn;S.t+=dt;}
+ const qsim=p[3]*(S.T[N-2]-S.T[N-1])/dx,qth=p[3]*80/L;const mid=S.T[(N-1)/2];if(!S.half&&mid>=40)S.half=S.t;
+ const W=900,H=200,x0=200,x1=700;let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Slab temperatures"><rect x="${x0-60}" y="30" width="60" height="140" fill="#B8621A"/><text x="${x0-30}" y="190" font-size="16" fill="${c.ink}" text-anchor="middle">100 °C</text>`;
+ for(let i=0;i<N-1;i++){const f=(S.T[i]-20)/80;s+=`<rect x="${x0+(x1-x0)*i/(N-1)}" y="30" width="${(x1-x0)/(N-1)+0.5}" height="140" fill="rgb(${Math.round(80+175*f)},${Math.round(110+40*f*(1-f)*4)},${Math.round(200-170*f)})"/>`;}
+ s+=`<rect x="${x1}" y="30" width="60" height="140" fill="#1F5FA8"/><text x="${x1+30}" y="190" font-size="16" fill="${c.ink}" text-anchor="middle">20 °C</text><text x="${(x0+x1)/2}" y="22" font-size="17" fill="${c.ink}" text-anchor="middle">${P[mat][0]}, ${(L*1000).toFixed(0)} mm</text></svg>`;$('pic').innerHTML=s;
+ const o={W:900,H:340,ml:80,mr:20,mt:16,mb:60,xmin:0,xmax:L*1000,ymin:0,ymax:110,xl:'Position through the slab (mm)',yl:'Temperature (°C)',xt:[0,0.25,0.5,0.75,1].map(f=>f*L*1000),xf:v=>v.toFixed(0),yt:[0,20,40,60,80,100]};const A=axes(o);
+ let q=A.s+`<line x1="${A.X(0)}" y1="${A.Y(100)}" x2="${A.X(L*1000)}" y2="${A.Y(20)}" stroke="${c.org}" stroke-dasharray="7 5" stroke-width="2"/>`;q+=`<polyline points="${Array.from(S.T).map((T,i)=>A.X(i*dx*1000)+','+A.Y(T)).join(' ')}" fill="none" stroke="${c.blue}" stroke-width="3"/>`;$('plot').innerHTML=q+'</svg>';
+ const tf=v=>v<120?v.toFixed(1)+' s':v<7200?(v/60).toFixed(1)+' min':(v/3600).toFixed(1)+' h';
+ reads('reads',[[tf(S.t),'Time since the hot face switched on'],[tf(tau),'Time scale L²/α'],[S.half?tf(S.half):'…','Mid-plane reaches 40 °C (halfway)'],[fmt(qsim,qsim<100?2:0)+' W/m²','Heat flux into the cold face, now'],[fmt(qth,qth<100?2:0)+' W/m²','Fourier steady flux kΔT/L'],[(a*1e6).toFixed(a<1e-6?3:1)+' mm²/s','Thermal diffusivity α = k/ρc']]);
+ $('msg').innerHTML='Conductivity k sets the steady flux; diffusivity α = k/ρc sets how fast the slab gets there. Double the thickness: half the flux, four times the time.';}
+function init(){document.querySelectorAll('#mats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===mat));({bar:initBar,bi:initBi,cond:initCond})[tab]();}
+function loop(){({bar:drawBar,bi:drawBi,cond:drawCond})[tab]();requestAnimationFrame(loop);}
+window.labState=()=>({tab,mat,S});const q=new URLSearchParams(location.search);setTab(q.get('tab')&&TABS[q.get('tab')]?q.get('tab'):'bar');loop();
+
+}
+</script></body></html>

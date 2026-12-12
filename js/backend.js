@@ -2,8 +2,8 @@
 //   Firebase (Auth + Firestore) when config.js has a FIREBASE apiKey,
 //   Demo (this browser's localStorage) otherwise.
 // Paths are "collection/doc", e.g. "state/S7".
-import { FIREBASE, INSTRUCTOR_UID, NICK_DOMAIN } from "./config.js?v=20261212043404";
-import { COURSE } from "./data.js?v=20261212043404";
+import { FIREBASE, INSTRUCTOR_UID, NICK_DOMAIN } from "./config.js?v=20261212044448";
+import { COURSE } from "./data.js?v=20261212044448";
 const SECTIONS = COURSE.sections;
 
 export const NICK_RE = /^[a-z0-9_]{3,16}$/;

@@ -54,6 +54,14 @@ export const COURSE = {
   "fatigue": {
    "name": "Hardness, fatigue and creep lab",
    "file": "widgets/fatigue.html"
+  },
+  "charpy": {
+   "name": "Charpy impact and DBTT lab",
+   "file": "widgets/charpy.html"
+  },
+  "thermal": {
+   "name": "Thermal expansion and thermal stress lab",
+   "file": "widgets/thermal.html"
   }
  },
  "sessions": [
@@ -792,6 +800,265 @@ export const COURSE = {
    "widget": "tensile",
    "deck": "slides/week3.pdf#page=25",
    "quiz": null
+  },
+  {
+   "id": "S10",
+   "week": 4,
+   "day": "Wed",
+   "date": "2027-02-10",
+   "title": "Fracture: ductile and brittle failure, the ductile-to-brittle transition",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "A glazier scratches a line on a sheet of glass and snaps it cleanly along the line with a gentle bend. Why does such a shallow scratch control where 4 mm of glass breaks?",
+     "options": [
+      {
+       "k": "A",
+       "t": "The scratch removes most of the glass's thickness"
+      },
+      {
+       "k": "B",
+       "t": "The scratch tip concentrates stress many times, and glass cannot blunt it by yielding"
+      },
+      {
+       "k": "C",
+       "t": "Scratching heats the glass and makes it weaker"
+      },
+      {
+       "k": "D",
+       "t": "The diamond wheel changes the glass's chemistry along the line"
+      }
+     ]
+    }
+   ],
+   "exit": "Steel ship plate is tough in summer and brittle in a North Atlantic winter; aluminum and stainless steel are not. In one sentence, what crystal-structure difference explains this?",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: snapping glass"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: stress concentration, Griffith, fracture toughness K_IC"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: why do aircraft windows have round corners?"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 2: ductile vs brittle fracture; Charpy and the transition"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: Charpy impact tester"
+    ],
+    [
+     9,
+     "active",
+     "Pair problem: how big a crack can a 4340 part tolerate?"
+    ],
+    [
+     4,
+     "active",
+     "Real world: the Titanic's steel and rivets"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "charpy",
+   "deck": "slides/week4.pdf#page=2",
+   "quiz": null
+  },
+  {
+   "id": "S11",
+   "week": 4,
+   "day": "Fri",
+   "date": "2027-02-12",
+   "title": "Physical properties I: density, specific strength and specific stiffness",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "Per kilogram, which carries the most load before it yields: quenched-and-tempered 4140 steel (1000 MPa, 7.85 g/cm³), Ti-6Al-4V (880 MPa, 4.43 g/cm³) or 7075-T6 aluminum (503 MPa, 2.81 g/cm³)?",
+     "options": [
+      {
+       "k": "A",
+       "t": "4140 steel: highest strength"
+      },
+      {
+       "k": "B",
+       "t": "Ti-6Al-4V"
+      },
+      {
+       "k": "C",
+       "t": "7075-T6: lowest density"
+      },
+      {
+       "k": "D",
+       "t": "All about equal"
+      }
+     ]
+    }
+   ],
+   "exit": "Name a part where you would choose by strength per kilogram, and one where you would choose by stiffness per kilogram. Why the difference?",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: strength per kilogram"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: density from atoms to parts; specific strength and stiffness"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: why is a tennis racket not steel?"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 2: performance indices and property charts revisited"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: material property chart, strength mode"
+    ],
+    [
+     9,
+     "active",
+     "Pair problem: a bicycle down tube"
+    ],
+    [
+     4,
+     "active",
+     "Real world: the Boeing 787's materials"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "propchart",
+   "deck": "slides/week4.pdf#page=13",
+   "quiz": null
+  },
+  {
+   "id": "S12",
+   "week": 4,
+   "day": "Mon",
+   "date": "2027-02-15",
+   "title": "Physical properties II: thermal expansion, conductivity and thermal stress",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "A steel rail (E = 200 GPa, α = 11.7 × 10⁻⁶/K) and an aluminum bar (68.9 GPa, 23.6 × 10⁻⁶/K) of the same size are locked between rigid walls and heated by 30 °C. Which carries the larger compressive stress?",
+     "options": [
+      {
+       "k": "A",
+       "t": "Aluminum: it expands twice as much"
+      },
+      {
+       "k": "B",
+       "t": "Steel: E·α is larger"
+      },
+      {
+       "k": "C",
+       "t": "The same: same temperature change"
+      },
+      {
+       "k": "D",
+       "t": "Neither: locked bars have no stress"
+      }
+     ]
+    }
+   ],
+   "exit": "Why does the thermal stress in a locked rail not depend on how long the rail is?",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: steel against aluminum, locked"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 1: thermal expansion and thermal stress σ = EαΔT"
+    ],
+    [
+     6,
+     "talk",
+     "Talk 2: conduction, Fourier's law, diffusivity; thermal shock"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: why do Pyrex dishes survive the oven?"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: thermal stress, bimetal strip, heat flow"
+    ],
+    [
+     10,
+     "quiz",
+     "Quiz 3 (from HW3)"
+    ],
+    [
+     5,
+     "active",
+     "Real world: sun kinks in welded rail"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "thermal",
+   "deck": "slides/week4.pdf#page=24",
+   "quiz": {
+    "title": "Quiz 3",
+    "graded": true,
+    "covers": "Two problems like HW3 #1 (tensile properties from a test record) and HW3 #3 (hardness to strength), with new numbers. Closed book, calculator allowed, 10 minutes."
+   }
   }
  ],
  "schedule": [

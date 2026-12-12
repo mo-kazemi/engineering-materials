@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charpy impact tester</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precise bench instrument for an engineering-materials class: calm, exact, inviting to poke.
+   IDEA: a lab instrument panel: live picture of the physics, labelled knobs, big readouts.
+   PICTURE: the physics drawn large (diagram, chart or animation) that responds to every knob.
+   COLOUR and TYPE: course deck palette: navy ink, warm paper, blue signal, orange accent; Space Grotesk + Inter.
+   LAYOUT: title band, then picture beside controls and readouts, then guided tasks; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#F7F6F2,#0F1B2D);--panel:light-dark(#FFFFFF,#16263D);--ink:light-dark(#13233A,#E8EDF4);--mute:light-dark(#5D6878,#9FB0C6);--line:light-dark(#D9DEE6,#2A3D58);--blue:light-dark(#1F5FA8,#7FB0EE);--orange:light-dark(#B8621A,#F0A35A);--teal:light-dark(#2E8B7A,#6FD1BE);--warn:light-dark(#A8322A,#FF8A80);--soft:light-dark(#ECF1F8,#1C304C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px)}h2{font-size:22px}h3{font-size:17px}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.top{background:#13233A;color:#F2F1EC;padding-bottom:22px}
+.top .tag{font-size:14px;color:#BFD0E4;margin:0 0 8px}
+.top p.lead{max-width:70ch;margin:10px 0 0;color:#DCE5F0}
+.wrap{max-width:1240px;margin:0 auto}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig{position:relative;min-height:380px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:grid;gap:14px}
+.knob label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.knob output{font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+select,button,input[type=number]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}.presets button{font-size:14px;min-height:40px}
+.presets button[aria-pressed=true]{background:var(--blue);color:var(--panel);border-color:var(--blue)}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.read{background:var(--soft);border-radius:10px;padding:10px 12px}
+.read b{display:block;font:700 clamp(22px,3vw,28px)/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+.read.big{grid-column:1/-1}.read.big b{font-size:clamp(28px,4vw,38px)}
+.verdict{border-radius:10px;padding:12px 14px;font-weight:600}
+.ok{background:light-dark(#E3F2EE,#173A36);color:var(--teal)}.bad{background:light-dark(#F8E3E1,#3D1F1E);color:var(--warn)}.mid{background:light-dark(#FBEBDC,#3A2A18);color:var(--orange)}
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tasks .card p{margin:8px 0 0}.tasks ol{margin:8px 0 0;padding-left:20px}
+.step{font-size:13px;font-weight:700;color:var(--orange);text-transform:none}
+.note{font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+footer{font-size:14px;color:var(--mute)}
+svg text{font-family:Inter,sans-serif}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.tasks{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+
+<style>.svgbox svg{width:100%;height:auto;display:block}.run{display:flex;gap:8px;flex-wrap:wrap}</style></head><body>
+<header class="band top"><div class="wrap"><p class="tag">ENGR 220 Engineering Materials · Live simulation · S10, S21</p><h1>Charpy impact tester: find the ductile-to-brittle transition</h1><p class="lead">A 300 J pendulum swings down and breaks a notched bar (10 × 10 × 55 mm, 2 mm V-notch). The energy the bar absorbs is the height the pendulum loses. Cool or warm the specimen, break one at each temperature, and watch some steels change from tough to glass-like.</p></div></header>
+<main class="band"><div class="wrap main">
+<div class="card"><h2>Pendulum</h2><div id="pic" class="svgbox"></div><div id="plot" class="svgbox" style="margin-top:8px"></div><div class="legend"><span><i style="background:var(--blue)"></i>Transition curve (model)</span><span><i style="background:var(--orange)"></i>Your specimens</span></div></div>
+<div class="ctrl">
+<div class="card ctrl"><h2>Set up</h2><div class="presets" id="mats"></div>
+<div class="knob"><label for="T">Specimen temperature <output id="To"></output></label><input id="T" type="range" min="-100" max="100" step="5" value="20"></div>
+<div class="run"><button type="button" id="go">Release the pendulum</button><button type="button" id="clr">Clear results</button></div></div>
+<div class="card"><h2>Readings</h2><div class="reads" id="reads"></div><p class="note" id="msg" style="margin:10px 0 0"></p></div>
+</div></div></main>
+<section class="band" style="padding-top:0"><div class="wrap tasks">
+<div class="card"><p class="step">Predict</p><h3>Guess first</h3><p>Ship-plate steel at 0 °C and at 40 °C: will the absorbed energy differ by 10%, by a factor of 2, or by a factor of 10?</p></div>
+<div class="card"><p class="step">Explore</p><h3>Find out</h3><ol><li>Break the early-1900s ship plate at −40, −20, 0, 20, 40 and 60 °C. Sketch the curve.</li><li>Repeat for modern DH36 ship plate. Where is its transition?</li><li>Break 304 stainless and 6061-T6 at −80 and +60 °C. Any transition?</li></ol></div>
+<div class="card"><p class="step">Explain</p><h3>One sentence each</h3><p>Why do BCC steels have a transition and FCC metals do not? What does the fracture surface look like on each side of it?</p></div>
+</div></section>
+<footer class="band"><div class="wrap">Model, not measurement. Absorbed energy E(T) = E<sub>L</sub> + (E<sub>U</sub> − E<sub>L</sub>)·½[1 + tanh((T − T<sub>0</sub>)/C)], the usual fit to Charpy data, plus ±6% specimen scatter; percent shear (ductile) fracture follows the same tanh. Pendulum: 300 J capacity, released from 140°; the rise angle β comes from m g L(cos β − cos α) = absorbed energy. Curves: early-1900s ship plate (high sulfur and phosphorus, transition near +35 °C; illustrative, in the spirit of tests on recovered Titanic plate, which broke fully brittle at ice-water temperature), modern DH36 ship plate (transition near −50 °C), 304 stainless and 6061-T6 (FCC, no transition), typical values from data sheets.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color||'#888';};
+const C=()=>({ink:css('--ink'),mute:css('--mute'),line:css('--line'),blue:css('--blue'),org:css('--orange'),teal:css('--teal'),warn:css('--warn'),soft:css('--soft'),panel:css('--panel')});
+const fmt=(v,d=0)=>Number.isFinite(v)?v.toFixed(d):'…';
+const reads=(id,R)=>{$(id).innerHTML=R.map(r=>`<div class="read${r[2]?' big':''}"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');};
+function axes(o){ // o: {W,H,ml,mr,mt,mb,xmin,xmax,ymin,ymax,xlog,ylog,xl,yl,xt,yt,xf,yf}
+  const c=C(); const lx=v=>o.xlog?Math.log10(v):v, ly=v=>o.ylog?Math.log10(v):v;
+  const X=v=>o.ml+(lx(v)-lx(o.xmin))/(lx(o.xmax)-lx(o.xmin))*(o.W-o.ml-o.mr), Y=v=>o.H-o.mb-(ly(v)-ly(o.ymin))/(ly(o.ymax)-ly(o.ymin))*(o.H-o.mt-o.mb);
+  let s=`<svg viewBox="0 0 ${o.W} ${o.H}" role="img" aria-label="${o.aria||'chart'}">`;
+  for(const v of o.yt){s+=`<line x1="${o.ml}" x2="${o.W-o.mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c.line}"/><text x="${o.ml-6}" y="${Y(v)+6}" font-size="17" fill="${c.mute}" text-anchor="end">${(o.yf||String)(v)}</text>`;}
+  for(const v of o.xt){s+=`<text x="${X(v)}" y="${o.H-o.mb+24}" font-size="17" fill="${c.mute}" text-anchor="middle">${(o.xf||String)(v)}</text>`;}
+  s+=`<text x="${(o.ml+o.W-o.mr)/2}" y="${o.H-8}" font-size="18" fill="${c.ink}" text-anchor="middle">${o.xl}</text><text transform="translate(18 ${(o.H-o.mb+o.mt)/2}) rotate(-90)" font-size="18" fill="${c.ink}" text-anchor="middle">${o.yl}</text>`;
+  return {s,X,Y,c}; }
+const sup=n=>String(n).split('').map(ch=>'⁰¹²³⁴⁵⁶⁷⁸⁹⁻'['0123456789-'.indexOf(ch)]).join('');
+const pow10=v=>'10'+sup(Math.round(Math.log10(v)));
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const M={old:['Early-1900s ship plate',4,100,35,14],dh36:['DH36 ship plate (modern)',10,230,-50,16],ss:['304 stainless (FCC)',190,215,-400,200],al:['6061-T6 aluminum (FCC)',18,20,-400,300]};
+let mat='old',pts=[],ang=140,phase='ready',beta=140,last=null;const E0=300,alpha=140*Math.PI/180;
+const Efit=(T)=>{const m=M[mat];return m[1]+(m[2]-m[1])*0.5*(1+Math.tanh((T-m[3])/m[4]));};
+const shear=(T)=>{const m=M[mat];return 100*0.5*(1+Math.tanh((T-m[3])/m[4]));};
+const mgL=E0/(1-Math.cos(alpha));
+function release(){if(phase!=='ready'&&phase!=='done')return;const T=+$('T').value;const E=Math.min(E0-1,Math.max(1,Efit(T)*(1+0.06*gauss())));last={T,E,sh:shear(T)};const cb=Math.cos(alpha)+E/mgL;beta=Math.acos(Math.min(1,cb))*180/Math.PI;ang=140;phase='down';}
+function step(){if(phase==='down'){ang-=4;if(ang<=0){ang=0;phase='up';}}else if(phase==='up'){ang-=Math.max(0.6,(beta+ang)*0.04)*0+3;if(-ang>=beta){ang=-beta;phase='hold';setTimeout(()=>{pts.push(last);phase='done';},500);}}}
+function draw(){const c=C(),W=900,H=560,px=450,py=250,L=230;const a=ang*Math.PI/180;const bx=px+L*Math.sin(a),by=py+L*Math.cos(a);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Charpy pendulum"><path d="M ${px} ${py} m -${L} 0 a ${L} ${L} 0 0 0 ${2*L} 0" fill="none" stroke="${c.line}" stroke-dasharray="4 6"/>`;
+ s+=`<rect x="${px-120}" y="${py+L+18}" width="240" height="40" fill="#13233A"/>`;
+ const broken=(phase==='up'||phase==='hold'||phase==='done')&&last;
+ if(!broken) s+=`<rect x="${px-60}" y="${py+L+4}" width="120" height="16" fill="#9AA4B2" stroke="${c.ink}"/><path d="M ${px-4} ${py+L+20} l4 -6 l4 6 Z" fill="${c.panel}"/>`;
+ else { const brittle=last.sh<30; s+=`<rect x="${px-70-(brittle?30:10)}" y="${py+L+4}" width="58" height="16" fill="#9AA4B2" stroke="${c.ink}" transform="rotate(${brittle?-25:-8} ${px-40} ${py+L+12})"/><rect x="${px+12+(brittle?30:10)}" y="${py+L+4}" width="58" height="16" fill="#9AA4B2" stroke="${c.ink}" transform="rotate(${brittle?25:8} ${px+40} ${py+L+12})"/>`; }
+ s+=`<line x1="${px}" y1="${py}" x2="${bx}" y2="${by}" stroke="${c.ink}" stroke-width="6"/><circle cx="${px}" cy="${py}" r="8" fill="${c.ink}"/><rect x="${bx-26}" y="${by-26}" width="52" height="52" rx="8" fill="${c.org}" transform="rotate(${-ang} ${bx} ${by})"/>`;
+ s+=`<text x="20" y="34" font-size="20" fill="${c.ink}">Release 140°${(phase==='hold'||phase==='done')&&last?` · rose to ${beta.toFixed(1)}°`:''}</text>`;
+ if((phase==='done'||phase==='hold')&&last){const sh=last.sh;s+=`<g transform="translate(760 120)"><rect x="-70" y="-40" width="140" height="80" fill="#C9CED6" stroke="${c.ink}"/><rect x="-70" y="-40" width="140" height="${80*(1-sh/100)}" fill="#E8EAEE"/><text x="0" y="62" font-size="16" fill="${c.ink}" text-anchor="middle">fracture face: ${sh.toFixed(0)}% shear</text></g>`;}
+ $('pic').innerHTML=s+'</svg>';
+ const m=M[mat],o={W:900,H:380,ml:80,mr:20,mt:16,mb:60,xmin:-100,xmax:100,ymin:0,ymax:250,xl:'Specimen temperature (°C)',yl:'Absorbed energy (J)',xt:[-100,-50,0,50,100],yt:[0,50,100,150,200,250]};
+ const A=axes(o);let p=A.s;const q=[];for(let T=-100;T<=100;T+=2)q.push([T,Efit(T)]);p+=`<polyline points="${q.map(r=>A.X(r[0])+','+A.Y(r[1])).join(' ')}" fill="none" stroke="${c.blue}" stroke-width="3"/>`;
+ if(m[3]>-100)p+=`<line x1="${A.X(m[3])}" x2="${A.X(m[3])}" y1="${A.Y(0)}" y2="${A.Y(250)}" stroke="${c.mute}" stroke-dasharray="3 4"/><text x="${A.X(m[3])+6}" y="${A.Y(235)}" font-size="16" fill="${c.ink}">T₀ = ${m[3]} °C</text>`;
+ for(const r of pts)p+=`<circle cx="${A.X(r.T)}" cy="${A.Y(r.E)}" r="6" fill="none" stroke="${c.org}" stroke-width="2.5"/>`;
+ $('plot').innerHTML=p+'</svg>';const T=+$('T').value;
+ reads('reads',[[last&&(phase==='done'||phase==='hold')?fmt(last.E,0)+' J':'…','Absorbed energy, this specimen'],[fmt(Efit(T),0)+' J','Model curve at this temperature'],[last&&(phase==='done'||phase==='hold')?fmt(last.sh,0)+'%':'…','Shear (ductile) fracture'],[m[3]>-100?m[3]+' °C':'none (FCC)','Transition temperature T₀']]);
+ $('msg').innerHTML='Energy = m g L (cos β − cos α): the pendulum rises less the more energy the bar absorbs. Below the transition the face is flat and shiny (cleavage); above it, dull and torn (shear).';}
+function loop(){step();draw();requestAnimationFrame(loop);}
+$('mats').innerHTML=Object.entries(M).map(([k,v])=>`<button type="button" data-k="${k}">${v[0]}</button>`).join('');
+const marks=()=>document.querySelectorAll('#mats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===mat));
+document.querySelectorAll('#mats button').forEach(b=>b.onclick=()=>{mat=b.dataset.k;pts=[];last=null;phase='ready';ang=140;marks();});
+const sh=()=>$('To').textContent=$('T').value+' °C';sh();$('T').oninput=()=>{sh();if(phase==='done'){phase='ready';ang=140;}};
+$('go').onclick=release;$('clr').onclick=()=>{pts=[];};
+const q=new URLSearchParams(location.search);if(q.get('mat')&&M[q.get('mat')])mat=q.get('mat');marks();
+window.labState=()=>({mat,pts,last,beta});loop();
+
+}
+</script></body></html>
