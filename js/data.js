@@ -38,6 +38,18 @@ export const COURSE = {
   "crystal": {
    "name": "Crystal structure lab",
    "file": "widgets/crystal.html"
+  },
+  "atoms": {
+   "name": "Atoms in motion (molecular dynamics)",
+   "file": "widgets/atoms.html"
+  },
+  "grains": {
+   "name": "Grain size and Hall–Petch lab",
+   "file": "widgets/grains.html"
+  },
+  "tensile": {
+   "name": "Virtual tensile tester",
+   "file": "widgets/tensile.html"
   }
  },
  "sessions": [
@@ -303,6 +315,265 @@ export const COURSE = {
     "title": "Practice quiz",
     "graded": false,
     "covers": "Two problems like HW1 #1 (life-cycle cost of a $5 note against a coin) and HW1 #3 (density of copper from its atomic radius). Work alone for 8 minutes, then mark your own paper."
+   }
+  },
+  {
+   "id": "S4",
+   "week": 2,
+   "day": "Wed",
+   "date": "2027-01-27",
+   "title": "Point defects, dislocations and slip",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "Pulling one perfect plane of copper atoms over the next needs a shear stress of about G/2π ≈ 7 GPa. Real copper starts to yield at about 0.5–1 MPa in a single crystal. What makes the real crystal thousands of times weaker?",
+     "options": [
+      {
+       "k": "A",
+       "t": "Vacancies: missing atoms leave gaps for planes to fall into"
+      },
+      {
+       "k": "B",
+       "t": "Dislocations: a line defect lets the plane slip one row of bonds at a time"
+      },
+      {
+       "k": "C",
+       "t": "Grain boundaries: the crystal splits along them"
+      },
+      {
+       "k": "D",
+       "t": "Impurity atoms, which weaken the bonds around them"
+      }
+     ]
+    }
+   ],
+   "exit": "A dislocation lets a crystal slip at a tiny fraction of its ideal strength. In one or two sentences: why does moving one dislocation need so much less stress than sliding a whole plane at once?",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: why is a real crystal weak?"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: point defects; vacancies grow with temperature"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: why do vacancies matter for heat treatment?"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 2: dislocations, slip systems and Schmid's law"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: atoms in motion (perfect crystal against one dislocation)"
+    ],
+    [
+     8,
+     "active",
+     "Pair problem: when does a zinc crystal yield?"
+    ],
+    [
+     4,
+     "active",
+     "Real world: Dash necking and dislocation-free silicon"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "atoms",
+   "deck": "slides/week2.pdf#page=2",
+   "quiz": null
+  },
+  {
+   "id": "S5",
+   "week": 2,
+   "day": "Fri",
+   "date": "2027-01-29",
+   "title": "Grain size, Hall–Petch, cold work and annealing",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "Bend a copper wire back and forth a few times at the same spot. It gets harder to bend there before it breaks. Why?",
+     "options": [
+      {
+       "k": "A",
+       "t": "The wire heats up and the copper oxidises"
+      },
+      {
+       "k": "B",
+       "t": "Dislocations multiply and tangle, so each new one is harder to move (work hardening)"
+      },
+      {
+       "k": "C",
+       "t": "The grains grow larger at the bend"
+      },
+      {
+       "k": "D",
+       "t": "The copper turns into a different crystal structure"
+      }
+     ]
+    }
+   ],
+   "exit": "A sheet of 3104 aluminum is cold rolled to full hard (H19) for beverage cans. Name one property that went up and one that went down, and what annealing would do to each.",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: bending a copper wire"
+    ],
+    [
+     9,
+     "talk",
+     "Talk 1: grain boundaries and the Hall–Petch equation"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: why do fine grains stop dislocations?"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 2: cold work, recovery, recrystallisation, grain growth"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: grain growth and recrystallisation"
+    ],
+    [
+     8,
+     "active",
+     "Pair problem: fit Hall–Petch, then cold-draw a wire"
+    ],
+    [
+     4,
+     "active",
+     "Real world: the beverage can"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "grains",
+   "deck": "slides/week2.pdf#page=15",
+   "quiz": null
+  },
+  {
+   "id": "S6",
+   "week": 2,
+   "day": "Mon",
+   "date": "2027-02-01",
+   "title": "The tensile test I: stress, strain, stiffness and yield",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "Two rods of the same size, one carbon steel (E = 200 GPa) and one aluminum 6061 (E = 68.9 GPa), carry the same load, well below yield. How do their stretches compare?",
+     "options": [
+      {
+       "k": "A",
+       "t": "About the same: the load is the same"
+      },
+      {
+       "k": "B",
+       "t": "Aluminum stretches about 2.9 times more"
+      },
+      {
+       "k": "C",
+       "t": "Steel stretches more: it is heavier"
+      },
+      {
+       "k": "D",
+       "t": "Aluminum stretches about 8.4 times more"
+      }
+     ]
+    }
+   ],
+   "exit": "During a tensile test the load reaches a maximum and then falls until the specimen breaks. Is the metal getting weaker after the maximum? Explain in one or two sentences.",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: steel against aluminum"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: the test, engineering stress and strain, Hooke's law"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: why stress and strain, not load and extension?"
+    ],
+    [
+     6,
+     "talk",
+     "Talk 2: yield, the 0.2% offset, tensile strength, necking"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: virtual tensile tester"
+    ],
+    [
+     10,
+     "quiz",
+     "Quiz 1 (from HW1)"
+    ],
+    [
+     4,
+     "active",
+     "Real world: rebar grade 60"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "tensile",
+   "deck": "slides/week2.pdf#page=27",
+   "quiz": {
+    "title": "Quiz 1",
+    "graded": true,
+    "covers": "Two problems like HW1 #1 (life-cycle cost of a note against a coin) and HW1 #3 (density from the unit cell), with new numbers. Closed book, calculator allowed, 10 minutes."
    }
   }
  ],

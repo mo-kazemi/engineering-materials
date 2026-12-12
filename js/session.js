@@ -1,4 +1,4 @@
-import { pageInit, fill, h, $, COURSE, qs, sessionById, authPanel, planBar, bars, podium, itemPoints, respId, runId, secLabel, SCORING, fmtDate } from "./app.js?v=20261204095416";
+import { pageInit, fill, h, $, COURSE, qs, sessionById, authPanel, planBar, bars, podium, itemPoints, respId, runId, secLabel, SCORING, fmtDate } from "./app.js?v=20261212041342";
 
 const b = await pageInit("");
 const app = $("#app");
@@ -137,7 +137,7 @@ function render() {
   const focus = document.activeElement?.id, sel = focus && document.activeElement.selectionStart;
   fill(body, 
     h("p", { class: "small muted" }, `Signed in as ${me.nick}, ${secLabel(me.sec)}. Your answers are visible only to you and your instructor; the class sees totals.`),
-    s.items.map(itemCard), exitCard(),
+    (s.items || []).map(itemCard), exitCard(),
     results?.top?.length ? h("div", { class: "card tint" }, h("p", { class: "eyebrow" }, `${s.id} top ${SCORING.leaderboardSize} · ${secLabel(me.sec)}`), podium(results.top, me.nick),
       h("p", { class: "small", style: "margin-top:10px" }, h("a", { href: "leaderboard.html" }, "Semester leaderboard"))) : null);
   if (focus && document.getElementById(focus)) { const e = document.getElementById(focus); e.focus(); try { e.setSelectionRange(sel, sel); } catch (x) {} }

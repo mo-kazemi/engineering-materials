@@ -1,4 +1,4 @@
-import { pageInit, fill, h, $, COURSE, qs, sessionById, bars, podium, itemPoints, tally, runId, secLabel, SCORING, fmtDate } from "./app.js?v=20261204095416";
+import { pageInit, fill, h, $, COURSE, qs, sessionById, bars, podium, itemPoints, tally, runId, secLabel, SCORING, fmtDate } from "./app.js?v=20261212041342";
 
 const b = await pageInit("instructor.html");
 const app = $("#app");
@@ -156,7 +156,7 @@ function boardCard() {
 }
 
 function render() {
-  fill(itemsHost, ...s.items.map(itemCard));
+  fill(itemsHost, ...(s.items || []).map(itemCard));
   fill(exitHost, exitCard());
   fill(boardHost, boardCard());
 }

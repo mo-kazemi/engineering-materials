@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grain growth and recrystallization lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precise bench instrument for an engineering-materials class: calm, exact, inviting to poke.
+   IDEA: a lab instrument panel: live picture of the physics, labelled knobs, big readouts.
+   PICTURE: the physics drawn large (diagram, chart or animation) that responds to every knob.
+   COLOUR and TYPE: course deck palette: navy ink, warm paper, blue signal, orange accent; Space Grotesk + Inter.
+   LAYOUT: title band, then picture beside controls and readouts, then guided tasks; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#F7F6F2,#0F1B2D);--panel:light-dark(#FFFFFF,#16263D);--ink:light-dark(#13233A,#E8EDF4);--mute:light-dark(#5D6878,#9FB0C6);--line:light-dark(#D9DEE6,#2A3D58);--blue:light-dark(#1F5FA8,#7FB0EE);--orange:light-dark(#B8621A,#F0A35A);--teal:light-dark(#2E8B7A,#6FD1BE);--warn:light-dark(#A8322A,#FF8A80);--soft:light-dark(#ECF1F8,#1C304C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px)}h2{font-size:22px}h3{font-size:17px}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.top{background:#13233A;color:#F2F1EC;padding-bottom:22px}
+.top .tag{font-size:14px;color:#BFD0E4;margin:0 0 8px}
+.top p.lead{max-width:70ch;margin:10px 0 0;color:#DCE5F0}
+.wrap{max-width:1240px;margin:0 auto}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig{position:relative;min-height:380px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:grid;gap:14px}
+.knob label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.knob output{font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+select,button,input[type=number]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}.presets button{font-size:14px;min-height:40px}
+.presets button[aria-pressed=true]{background:var(--blue);color:var(--panel);border-color:var(--blue)}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.read{background:var(--soft);border-radius:10px;padding:10px 12px}
+.read b{display:block;font:700 clamp(22px,3vw,28px)/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+.read.big{grid-column:1/-1}.read.big b{font-size:clamp(28px,4vw,38px)}
+.verdict{border-radius:10px;padding:12px 14px;font-weight:600}
+.ok{background:light-dark(#E3F2EE,#173A36);color:var(--teal)}.bad{background:light-dark(#F8E3E1,#3D1F1E);color:var(--warn)}.mid{background:light-dark(#FBEBDC,#3A2A18);color:var(--orange)}
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tasks .card p{margin:8px 0 0}.tasks ol{margin:8px 0 0;padding-left:20px}
+.step{font-size:13px;font-weight:700;color:var(--orange);text-transform:none}
+.note{font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+footer{font-size:14px;color:var(--mute)}
+svg text{font-family:Inter,sans-serif}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.tasks{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+</style><style>canvas{width:100%;max-width:600px;display:block;margin:auto;border-radius:10px;image-rendering:pixelated}#plot svg{width:100%;height:auto;display:block}.run{display:flex;gap:8px;flex-wrap:wrap}</style></head><body>
+<header class="band top"><div class="wrap"><p class="tag">ENGR 220 Engineering Materials · Live simulation · S5, S9, S28</p><h1>Grain growth and recrystallization: watch a microstructure anneal</h1><p class="lead">Each coloured patch is one grain of a polished, etched metal seen under a microscope (field 150 × 150 µm). Atoms at a grain boundary are less happy than atoms inside a grain, so boundaries shorten and small grains are eaten by big ones. Cold-worked metal stores energy in its dislocations, so new strain-free grains sprout and sweep it away. The simulation decides atom by atom (a Monte Carlo Potts model); the yield strength follows from the measured grain size through the Hall–Petch law.</p></div></header>
+<main class="band"><div class="wrap main">
+<div class="card"><h2 id="stitle">Microstructure</h2><canvas id="cv" width="150" height="150"></canvas><p class="note" id="leg" style="text-align:center"></p></div>
+<div class="ctrl">
+<div class="card ctrl"><h2>Experiment</h2>
+<div class="presets" id="modes"><button type="button" data-m="grow">Anneal a fine-grained metal</button><button type="button" data-m="rx">Cold-work, then anneal</button></div>
+<div class="presets" id="mats"><button type="button" data-k="steel">Low-carbon steel</button><button type="button" data-k="cu">Copper</button><button type="button" data-k="al">Aluminum</button></div>
+<div class="knob"><label for="sp">Simulation speed <output></output></label><input id="sp" type="range" min="0" max="5" step="1" value="1"></div>
+<div class="run"><button type="button" id="play">Pause</button><button type="button" id="reset" class="secondary">Start again</button></div>
+</div>
+<div class="card"><h2>Measured now</h2><div class="reads" id="reads"></div><p class="note" id="msg" style="margin:10px 0 0"></p></div>
+</div></div></main>
+<section class="band" style="padding-top:0"><div class="wrap"><div class="card"><h2 id="ptitle">Live plot</h2><div id="plot"></div><p class="note" id="pnote"></p></div></div></section>
+<section class="band" style="padding-top:0"><div class="wrap tasks">
+<div class="card"><p class="step">Predict</p><h3>Guess first</h3><p>You anneal a fine-grained part 4 times longer. Does the average grain diameter grow 4×, 2× or not at all? What happens to the yield strength?</p></div>
+<div class="card"><p class="step">Explore</p><h3>Find out</h3><ol><li><b>Anneal a fine-grained metal.</b> Write down d at 100 and at 400 Monte Carlo steps (time). Check the ratio against your prediction.</li><li>Look at the plot of d² against time. Is it a straight line? What law is that?</li><li>Switch material. Which metal's strength depends most on grain size, and why (k)?</li><li><b>Cold-work, then anneal.</b> Watch the dark, flattened grains. When is half the metal recrystallized? What happens to the strength, and then to the grain size?</li></ol></div>
+<div class="card"><p class="step">Explain</p><h3>One sentence each</h3><p>Why does a metal with small grains resist yielding better? Why does annealing soften a cold-worked part, and why can annealing too long make it weaker still?</p></div>
+</div></section>
+<footer class="band"><div class="wrap">Potts model: 150 × 150 sites (1 site ≈ 1 µm), 8 neighbours, each site's grain chosen by Metropolis Monte Carlo with boundary energy 1 per unlike neighbour and simulation temperature 0.6. Cold-worked sites carry stored energy 2 per site; strain-free nuclei appear on boundaries of cold-worked grains. Grain diameter d = √(4 × mean grain area / π). Hall–Petch σ<sub>y</sub> = σ₀ + k/√d with typical rounded constants: low-carbon steel σ₀ = 70 MPa, k = 0.74 MPa·m<sup>½</sup>; copper 25 MPa, 0.11; aluminum 16 MPa, 0.07 (real values vary with purity and test). Cold-worked strength (constructed for teaching): steel 550 MPa, copper 300 MPa, aluminum 150 MPa; during recrystallization the strength is the area-weighted mix. Time is in Monte Carlo steps: in a real furnace, a hotter anneal runs the same sequence faster.</footer>
+<script>
+// Monte Carlo Potts model of grain growth and recrystallization on a square grid (8 neighbours).
+function Grains(N){
+  const G={N,id:new Int32Array(N*N),def:new Uint8Array(N*N),next:1,mcs:0,kT:0.6,H:0,nuc:0,X0:0};
+  const nb=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]];
+  const idx=(x,y)=>(((y+N)%N)*N+((x+N)%N));
+  G.voronoi=function(n,sx,deformed){ const px=[],py=[]; for(let k=0;k<n;k++){px.push(Math.random()*N);py.push(Math.random()*N);}
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){ let b=0,bd=1e18; for(let k=0;k<n;k++){ let dx=Math.abs(x-px[k]);dx=Math.min(dx,N-dx); let dy=Math.abs(y-py[k]);dy=Math.min(dy,N-dy); const d=(dx/sx)*(dx/sx)+dy*dy; if(d<bd){bd=d;b=k;} } G.id[y*N+x]=b+1; G.def[y*N+x]=deformed?1:0; }
+    G.next=n+1; G.mcs=0; };
+  G.sweep=function(){ const n=N*N, id=G.id, def=G.def, kT=G.kT;
+    for(let a=0;a<n;a++){ const x=(Math.random()*N)|0, y=(Math.random()*N)|0, s=y*N+x, cur=id[s];
+      // nucleation of a strain-free grain on deformed sites next to a boundary
+      if(def[s]&&G.nuc>0&&Math.random()<G.nuc){ let onB=false; for(const d of nb){ if(id[idx(x+d[0],y+d[1])]!==cur){onB=true;break;} } if(onB){ id[s]=G.next++; def[s]=0; continue; } }
+      const d=nb[(Math.random()*8)|0], t=idx(x+d[0],y+d[1]), nid=id[t]; if(nid===cur) continue;
+      if(def[t]&&!def[s]) continue;           // a strain-free site never turns back into deformed metal
+      let e0=0,e1=0; for(const q of nb){ const v=id[idx(x+q[0],y+q[1])]; if(v!==cur)e0++; if(v!==nid)e1++; }
+      let dE=e1-e0; if(def[s]&&!def[t]) dE-=G.H;
+      if(dE<=0||Math.random()<Math.exp(-dE/kT)){ id[s]=nid; def[s]=def[t]; }
+    } G.mcs++; };
+  G.stats=function(){ const n=N*N,seen=new Int32Array(n).fill(0); let grains=0,area=0,defc=0; const st=[];
+    for(let s=0;s<n;s++){ if(G.def[s])defc++; if(seen[s]) continue; grains++; const v=G.id[s]; let a=0; st.push(s); seen[s]=1;
+      while(st.length){ const c=st.pop(); a++; const x=c%N,y=(c/N)|0; for(const q of [[1,0],[-1,0],[0,1],[0,-1]]){ const t=idx(x+q[0],y+q[1]); if(!seen[t]&&G.id[t]===v){seen[t]=1;st.push(t);} } } area+=a; }
+    const meanA=area/grains; return {grains, d:Math.sqrt(4*meanA/Math.PI), X:1-defc/n}; };
+  return G;
+}
+if(typeof module!=='undefined') module.exports={Grains};
+
+{
+const $=id=>document.getElementById(id);
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color||'#888';};
+const MAT={steel:['Low-carbon steel',70,0.74,550],cu:['Copper',25,0.11,300],al:['Aluminum',16,0.07,150]};
+let mode='grow',mat='steel',G,running=true,hist=[],frames=0,d0=null;
+const N=150;
+function hp(d){const m=MAT[mat];return m[1]+m[2]/Math.sqrt(d*1e-6);}
+function start(){ G=Grains(N); hist=[]; frames=0;
+  if(mode==='grow'){ G.voronoi(1500,1,false); G.H=0; G.nuc=0; } else { G.voronoi(70,3.2,true); G.H=2.0; G.nuc=0.0004; }
+  const s=G.stats(); d0=s.d; hist.push([0,s.d,s.X]);
+  $('stitle').textContent=mode==='grow'?'Annealing a fine-grained metal':'Cold-worked metal, annealing';
+  $('leg').textContent=mode==='grow'?'Each colour is one grain. Boundaries are where colours meet.':'Dark, striped grains: cold-worked (flattened, full of dislocations). Bright grains: new, strain-free.';
+  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+  document.querySelectorAll('#mats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===mat)); draw(); }
+const pal=v=>{const h=(v*137.508)%360;return h;};
+function draw(){ const cv=$('cv'),g=cv.getContext('2d'),img=g.createImageData(N,N);
+  for(let s=0;s<N*N;s++){ const v=G.id[s]; const h=pal(v)/60, c=1, x=c*(1-Math.abs(h%2-1)); let r,gg,b; [r,gg,b]=h<1?[c,x,0]:h<2?[x,c,0]:h<3?[0,c,x]:h<4?[0,x,c]:h<5?[x,0,c]:[c,0,x];
+    let L=0.55+0.25*((v*29)%7)/7, sat=0.55; const xx=s%N, yy=(s/N)|0;
+    if(G.def[s]){ L=0.28+0.08*(((xx+yy)>>2)&1); sat=0.35; }
+    const y=(xx>0&&G.id[s-1]!==v)||(yy>0&&G.id[s-N]!==v);
+    const m=(1-sat)*L; img.data[4*s]=255*(m+sat*L*r)*(y?0.25:1); img.data[4*s+1]=255*(m+sat*L*gg)*(y?0.25:1); img.data[4*s+2]=255*(m+sat*L*b)*(y?0.25:1); img.data[4*s+3]=255; }
+  g.putImageData(img,0,0); }
+function plot(){ const W=900,H=300,ml=64,mr=64,mt=16,mb=46; const ink=css('--ink'),mute=css('--mute'),line=css('--line'),blue=css('--blue'),org=css('--orange');
+  const t1=Math.max(50,hist[hist.length-1][0]); let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="grain size against time">`;
+  const X=v=>ml+v/t1*(W-ml-mr);
+  if(mode==='grow'){ const y1=Math.max(...hist.map(h=>h[1]*h[1]))*1.1; const Y=v=>H-mb-v/y1*(H-mt-mb);
+    for(let k=0;k<=4;k++){const v=y1*k/4;s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${line}"/><text x="${ml-6}" y="${Y(v)+4}" font-size="12" fill="${mute}" text-anchor="end">${v.toFixed(0)}</text>`;}
+    s+=`<polyline points="${hist.map(h=>X(h[0])+','+Y(h[1]*h[1])).join(' ')}" fill="none" stroke="${blue}" stroke-width="3"/>`;
+    // straight-line fit d^2 = d0^2 + K t
+    const p=hist.filter(h=>h[0]>20); if(p.length>3){ const n=p.length,sx=p.reduce((a,h)=>a+h[0],0),sy=p.reduce((a,h)=>a+h[1]*h[1],0),sxx=p.reduce((a,h)=>a+h[0]*h[0],0),sxy=p.reduce((a,h)=>a+h[0]*h[1]*h[1],0); const K=(n*sxy-sx*sy)/(n*sxx-sx*sx), c=(sy-K*sx)/n; s+=`<line x1="${X(0)}" y1="${Y(c)}" x2="${X(t1)}" y2="${Y(c+K*t1)}" stroke="${org}" stroke-dasharray="7 5" stroke-width="2"/><text x="${W-mr-4}" y="${Y(c+K*t1)-8}" font-size="13" fill="${org}" text-anchor="end">straight-line fit: d² = ${c.toFixed(0)} + ${K.toFixed(2)}·t</text>`; }
+    s+=`<text transform="translate(14 ${(H-mb+mt)/2}) rotate(-90)" font-size="13" fill="${ink}" text-anchor="middle">d² (µm²)</text>`; $('ptitle').textContent='Grain diameter squared against time'; $('pnote').textContent='A straight line means d² − d₀² = K·t: double the diameter takes four times as long (parabolic grain growth).'; }
+  else { const Y=v=>H-mb-v*(H-mt-mb); const d1=Math.max(...hist.map(h=>h[1]))*1.1; const Yd=v=>H-mb-v/d1*(H-mt-mb);
+    for(let k=0;k<=4;k++){s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(k/4)}" y2="${Y(k/4)}" stroke="${line}"/><text x="${ml-6}" y="${Y(k/4)+4}" font-size="12" fill="${blue}" text-anchor="end">${(k*25)}%</text><text x="${W-mr+6}" y="${Y(k/4)+4}" font-size="12" fill="${org}">${(d1*k/4).toFixed(0)}</text>`;}
+    s+=`<polyline points="${hist.map(h=>X(h[0])+','+Y(h[2])).join(' ')}" fill="none" stroke="${blue}" stroke-width="3"/><polyline points="${hist.map(h=>X(h[0])+','+Yd(h[1])).join(' ')}" fill="none" stroke="${org}" stroke-width="2" stroke-dasharray="6 4"/>`;
+    s+=`<text transform="translate(14 ${(H-mb+mt)/2}) rotate(-90)" font-size="13" fill="${blue}" text-anchor="middle">Recrystallized fraction</text><text transform="translate(${W-12} ${(H-mb+mt)/2}) rotate(90)" font-size="13" fill="${org}" text-anchor="middle">Grain diameter d (µm)</text>`;
+    $('ptitle').textContent='Recrystallized fraction (solid) and grain size (dashed) against time'; $('pnote').textContent='The S-shaped curve: slow start (nuclei are few), fast middle (new grains grow into each other\'s gaps), slow finish. After 100% the new grains start to grow.'; }
+  for(let k=0;k<=5;k++){const v=t1*k/5;s+=`<text x="${X(v)}" y="${H-mb+18}" font-size="12" fill="${mute}" text-anchor="middle">${v.toFixed(0)}</text>`;}
+  s+=`<text x="${(ml+W-mr)/2}" y="${H-8}" font-size="13" fill="${ink}" text-anchor="middle">Annealing time (Monte Carlo steps)</text></svg>`; $('plot').innerHTML=s; }
+function measure(){ const st=G.stats(); hist.push([G.mcs,st.d,st.X]); if(st.X>0.999) G.nuc=0; const m=MAT[mat];
+  const sig=mode==='grow'?hp(st.d):st.X*hp(st.d)+(1-st.X)*m[3];
+  const R=[[G.mcs,'Time, Monte Carlo steps'],[st.d.toFixed(1),'Mean grain diameter d, µm'],[st.grains,'Grains in the field'],[sig.toFixed(0),'Yield strength σy, MPa']];
+  if(mode==='rx') R[2]=[(100*st.X).toFixed(0)+'%','Recrystallized'];
+  $('reads').innerHTML=R.map(r=>`<div class="read"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');
+  $('msg').innerHTML=mode==='grow'?`${m[0]}: σy = ${m[1]} + ${m[2]}/√d (d in m). Start: d = ${d0.toFixed(1)} µm, σy = ${hp(d0).toFixed(0)} MPa.`:`${m[0]}: cold-worked strength ${m[3]} MPa; fully recrystallized it falls to the Hall–Petch value of the new grains.`; }
+const SPD=[0.1,0.25,0.5,1,2,4]; let acc=0;
+function loop(){ if(running){ acc+=SPD[+$('sp').value]; while(acc>=1){ G.sweep(); acc-=1; } frames++; if(frames%3===0){ measure(); plot(); } draw(); } requestAnimationFrame(loop); }
+document.querySelectorAll('.knob input').forEach(e=>{const o=e.parentElement.querySelector('output');const sh=()=>o.textContent=['very slow','slow','medium','fast','faster','fastest'][+e.value];sh();e.addEventListener('input',sh);});
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;start();});
+document.querySelectorAll('#mats button').forEach(b=>b.onclick=()=>{mat=b.dataset.k;document.querySelectorAll('#mats button').forEach(x=>x.setAttribute('aria-pressed',x===b));measure();});
+$('play').onclick=()=>{running=!running;$('play').textContent=running?'Pause':'Play';}; $('reset').onclick=start;
+window.labHist=()=>hist;
+window.labStep=n=>{for(let i=0;i<n;i++)G.sweep();draw();measure();plot();};
+start(); measure(); plot(); loop();
+}
+</script></body></html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual tensile tester</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precise bench instrument for an engineering-materials class: calm, exact, inviting to poke.
+   IDEA: a lab instrument panel: live picture of the physics, labelled knobs, big readouts.
+   PICTURE: the physics drawn large (diagram, chart or animation) that responds to every knob.
+   COLOUR and TYPE: course deck palette: navy ink, warm paper, blue signal, orange accent; Space Grotesk + Inter.
+   LAYOUT: title band, then picture beside controls and readouts, then guided tasks; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#F7F6F2,#0F1B2D);--panel:light-dark(#FFFFFF,#16263D);--ink:light-dark(#13233A,#E8EDF4);--mute:light-dark(#5D6878,#9FB0C6);--line:light-dark(#D9DEE6,#2A3D58);--blue:light-dark(#1F5FA8,#7FB0EE);--orange:light-dark(#B8621A,#F0A35A);--teal:light-dark(#2E8B7A,#6FD1BE);--warn:light-dark(#A8322A,#FF8A80);--soft:light-dark(#ECF1F8,#1C304C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px)}h2{font-size:22px}h3{font-size:17px}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.top{background:#13233A;color:#F2F1EC;padding-bottom:22px}
+.top .tag{font-size:14px;color:#BFD0E4;margin:0 0 8px}
+.top p.lead{max-width:70ch;margin:10px 0 0;color:#DCE5F0}
+.wrap{max-width:1240px;margin:0 auto}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig{position:relative;min-height:380px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:grid;gap:14px}
+.knob label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.knob output{font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+select,button,input[type=number]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}.presets button{font-size:14px;min-height:40px}
+.presets button[aria-pressed=true]{background:var(--blue);color:var(--panel);border-color:var(--blue)}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.read{background:var(--soft);border-radius:10px;padding:10px 12px}
+.read b{display:block;font:700 clamp(22px,3vw,28px)/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+.read.big{grid-column:1/-1}.read.big b{font-size:clamp(28px,4vw,38px)}
+.verdict{border-radius:10px;padding:12px 14px;font-weight:600}
+.ok{background:light-dark(#E3F2EE,#173A36);color:var(--teal)}.bad{background:light-dark(#F8E3E1,#3D1F1E);color:var(--warn)}.mid{background:light-dark(#FBEBDC,#3A2A18);color:var(--orange)}
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tasks .card p{margin:8px 0 0}.tasks ol{margin:8px 0 0;padding-left:20px}
+.step{font-size:13px;font-weight:700;color:var(--orange);text-transform:none}
+.note{font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+footer{font-size:14px;color:var(--mute)}
+svg text{font-family:Inter,sans-serif}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.tasks{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+</style><style>#spec svg,#plot svg{width:100%;height:auto;display:block}.run{display:flex;gap:8px;flex-wrap:wrap}</style></head><body>
+<header class="band top"><div class="wrap"><p class="tag">ENGR 220 Engineering Materials · Live simulation · S6, S7, S9</p><h1>Virtual tensile tester: pull a specimen until it breaks</h1><p class="lead">A flat specimen (ASTM E8 shape, 50 mm gauge length, 12.5 mm wide, 3 mm thick) is gripped and pulled at constant speed. The load cell and extensometer feed the stress–strain curve as it happens. Watch the specimen thin evenly, then neck, then break. Unload it halfway to see what stays bent and what springs back.</p></div></header>
+<main class="band"><div class="wrap main">
+<div class="card"><h2 id="stitle">Specimen</h2><div id="spec"></div><div id="plot" style="margin-top:8px"></div>
+<div class="legend"><span><i style="background:var(--blue)"></i>Engineering stress–strain</span><span id="trueLeg"><i style="background:var(--teal)"></i>True stress–strain (to the neck)</span><span><i style="background:var(--orange)"></i>0.2% offset line</span></div></div>
+<div class="ctrl">
+<div class="card ctrl"><h2>Test</h2>
+<div class="presets" id="mats"></div>
+<div class="knob"><label for="sp">Crosshead speed <output></output></label><input id="sp" type="range" min="1" max="6" step="1" value="3"></div>
+<div class="run"><button type="button" id="go">Start test</button><button type="button" id="unload" class="secondary">Unload and reload</button><button type="button" id="reset" class="secondary">New specimen</button></div>
+<div class="seg" id="view"><button type="button" data-v="eng" aria-pressed="true">Engineering</button><button type="button" data-v="both" aria-pressed="false">Add true stress</button></div>
+</div>
+<div class="card"><h2>Results from the data</h2><div class="reads" id="reads"></div><p class="note" id="msg" style="margin:10px 0 0"></p></div>
+</div></div></main>
+<section class="band" style="padding-top:0"><div class="wrap tasks">
+<div class="card"><p class="step">Predict</p><h3>Guess first</h3><p>Where on the curve does the neck start to form: at the yield point, at the maximum load, or just before fracture? (S7: after the neck forms, does the true stress in the neck go up or down?)</p></div>
+<div class="card"><p class="step">Explore</p><h3>Find out</h3><ol><li>Test <b>Low-carbon steel</b>. Watch the width readout: when does the middle start thinning faster than the rest?</li><li>Read E, the 0.2% offset yield strength, the tensile strength and the elongation from the results.</li><li>New specimen; stop at 5% strain with <b>Unload and reload</b>. How much strain stays? Does it yield again at the same stress?</li><li>Compare copper, 6061-T6 and gray cast iron: which is strongest, which most ductile, which absorbs the most energy?</li></ol></div>
+<div class="card"><p class="step">Explain</p><h3>One sentence each</h3><p>Why does the engineering stress fall after the maximum even though the metal keeps getting stronger? Why does a unloaded specimen keep part of its stretch?</p></div>
+</div></section>
+<footer class="band"><div class="wrap">Material curves are a model, not a measurement: linear elastic to the yield strength, then Ludwik hardening σ<sub>true</sub> = σ<sub>y</sub> + K·ε<sub>p</sub><sup>n</sup> with K fitted so that the maximum engineering stress equals the tensile strength; necking starts at that maximum (the Considère condition); after it the engineering stress falls to fracture at the listed elongation. Low-carbon steel shows an upper yield point and a Lüders plateau. Property values are typical room-temperature values rounded from supplier data sheets (MatWeb); a real heat or lot certificate gives its own. Results are computed from the simulated load–extension data the way a lab would: E from the slope between 20% and 60% of yield, 0.2% offset yield, tensile strength, elongation after fracture (elastic part removed), modulus of resilience σ<sub>y</sub>²/2E and toughness (area under the curve).</footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color||'#888';};
+// name, E (GPa), yield (MPa), UTS (MPa), elongation, n, poisson, ductile, Luders
+const M={steel:['Low-carbon steel (hot rolled)',200,290,420,0.30,0.22,0.29,1,1],c4140:['4140 steel (annealed)',205,415,655,0.257,0.16,0.29,1,0],al:['Aluminum 6061-T6',68.9,276,310,0.12,0.06,0.33,1,0],cu:['Copper C11000 (annealed)',115,70,220,0.45,0.42,0.34,1,0],ss:['Stainless 304 (annealed)',193,215,505,0.70,0.45,0.29,1,0],ci:['Gray cast iron',100,0,214,0.006,0,0.26,0,0]};
+let mat='steel',m,Kp,eu,state,data,eps,running=false,unloading=null,maxE=0,epsPlastic=0,broke=false;
+function trueStress(ep){ return m[2]+Kp*Math.pow(Math.max(ep,0),m[5]); }
+function engCurve(e){ // monotonic engineering stress at engineering strain e (before any unload)
+  const E=m[1]*1000, sy=m[2];
+  if(!m[7]){ // brittle cast iron: curved elastic, fracture at UTS
+    const ef=m[4], k=m[1]*1000*ef/m[3]; return m[3]*(1-Math.pow(Math.max(0,1-e/ef),k)); }
+  const ey=sy/E;
+  if(e<=ey) return E*e;
+  if(m[8]){ const eL=0.015; if(e<ey+0.0008) return E*e>1.08*sy?1.08*sy:E*e; if(e<eL) return sy/(1+e); }
+  const shift=m[8]?Math.log(1.015):0; const et=Math.log(1+e); let ep=et-(m[8]?shift:sy/E); if(ep<0) ep=0;
+  if(e<=eu){ return trueStress(ep)/(1+e); }
+  const su=engAtUniform; const frac=(e-eu)/(m[4]+m[2]/E-eu); return su-(su-0.72*su)*Math.pow(Math.min(frac,1),2.2);
+}
+let engAtUniform=0;
+function fit(){ m=M[mat]; if(!m[7]){ eu=m[4]; return; }
+  const E=m[1]*1000, shift=m[8]?Math.log(1.015):0;
+  const peak=K=>{ let best=0,be=0; for(let i=1;i<=4000;i++){ const e=i*0.0005; const ep=Math.log(1+e)-(m[8]?shift:m[2]/E); const s=(m[2]+K*Math.pow(Math.max(ep,0),m[5]))/(1+e); if(s>best){best=s;be=e;} } return [best,be]; };
+  let lo=0,hi=5000; for(let k=0;k<50;k++){ const mid=(lo+hi)/2; if(peak(mid)[0]>m[3]) hi=mid; else lo=mid; } Kp=(lo+hi)/2; const p=peak(Kp); eu=p[1]; engAtUniform=p[0]; }
+function reset(){ fit(); data=[]; eps=0; running=false; unloading=null; epsPlastic=0; broke=false; maxE=0; $('go').textContent='Start test';
+  document.querySelectorAll('#mats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===mat)); draw(); results(); }
+let view='eng';
+function stressAt(e){ // with unload/reload memory
+  if(unloading){ const E=m[1]*1000; return Math.max(0,unloading.s0-E*(unloading.e0-e)); }
+  return engCurve(e); }
+function step(){ if(!running||broke) return; const v=[0.0002,0.0005,0.001,0.002,0.004,0.008][+$('sp').value-1];
+  const E=m[1]*1000;
+  if(unloading){ if(unloading.phase==='down'){ eps-=v*2; const s=unloading.s0-E*(unloading.e0-eps); if(s<=0){ unloading.phase='up'; eps=unloading.e0-unloading.s0/E; data.push([eps,0]); } else data.push([eps,s]); }
+    else { eps+=v*2; if(eps>=unloading.e0){ eps=unloading.e0; unloading=null; } else data.push([eps,unloading.s0-E*(unloading.e0-eps)]); }
+    return; }
+  const ey=(m[2]||m[3])/E; const vv=eps<3*ey?Math.min(v,ey/40):eps<0.03?Math.min(v,0.0008):v; eps+=vv; const ef=m[7]?m[4]+m[2]/E:m[4]; if(eps>=ef){ eps=ef; broke=true; running=false; $('go').textContent='Broken'; }
+  data.push([eps,engCurve(eps)]); maxE=Math.max(maxE,eps); }
+function widthProfile(x){ // x in [-1,1] along the gauge; returns width factor
+  const e=Math.max(0,eps); let w=1/Math.sqrt(1+Math.min(e,eu));
+  if(m[7]&&e>eu){ const neck=Math.min(1,(e-eu)/(m[4]-eu)); w*= 1-0.45*neck*Math.exp(-(x*x)/0.03); }
+  return w; }
+function draw(){ const W=900,H=230,ink=css('--ink'),mute=css('--mute'),blue=css('--blue'),org=css('--orange'),line=css('--line');
+  const L0=380, grow=1+(unloading? unloading.e0-(unloading.e0-eps):eps), Lg=L0*Math.min(grow,1.8), cx=W/2, cy=110, w0=70, gripW=110, gripH=110;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tensile specimen">`;
+  // shoulders + gauge as polygon
+  const pts=[]; const n=60; for(let i=0;i<=n;i++){ const x=-1+2*i/n; pts.push([cx+x*Lg/2, cy-w0/2*widthProfile(x)]); }
+  const bot=pts.map(p=>[p[0],2*cy-p[1]]).reverse();
+  const left=cx-Lg/2, right=cx+Lg/2;
+  if(broke&&m[7]){ const gap=14; const top=pts, b2=bot; const L=top.filter(p=>p[0]<=cx), R=top.filter(p=>p[0]>=cx);
+    s+=`<polygon points="${[[left-40,cy-w0*0.85],...L.map(p=>[p[0]-gap,p[1]]),[cx-gap,cy],...L.slice().reverse().map(p=>[p[0]-gap,2*cy-p[1]]),[left-40,cy+w0*0.85]].map(p=>p.join(',')).join(' ')}" fill="#9AA4B2" stroke="${ink}"/>`;
+    s+=`<polygon points="${[[right+40,cy-w0*0.85],...R.slice().reverse().map(p=>[p[0]+gap,p[1]]),[cx+gap,cy],...R.map(p=>[p[0]+gap,2*cy-p[1]]),[right+40,cy+w0*0.85]].map(p=>p.join(',')).join(' ')}" fill="#9AA4B2" stroke="${ink}"/>`;
+  } else if(broke){ const gap=10; s+=`<rect x="${left-40}" y="${cy-w0/2}" width="${Lg/2+40-gap}" height="${w0}" fill="#9AA4B2" stroke="${ink}"/><rect x="${cx+gap}" y="${cy-w0/2}" width="${Lg/2+40-gap}" height="${w0}" fill="#9AA4B2" stroke="${ink}"/>`; }
+  else s+=`<polygon points="${[[left-40,cy-w0*0.85],...pts,[right+40,cy-w0*0.85],[right+40,cy+w0*0.85],...bot,[left-40,cy+w0*0.85]].map(p=>p.join(',')).join(' ')}" fill="#9AA4B2" stroke="${ink}"/>`;
+  s+=`<rect x="${left-40-gripW}" y="${cy-gripH/2}" width="${gripW}" height="${gripH}" rx="6" fill="#13233A"/><rect x="${right+40}" y="${cy-gripH/2}" width="${gripW}" height="${gripH}" rx="6" fill="#13233A"/>`;
+  s+=`<text x="${right+40+gripW/2}" y="${cy+5}" fill="#F2F1EC" font-size="18" text-anchor="middle">pull →</text><text x="${left-40-gripW/2}" y="${cy+5}" fill="#F2F1EC" font-size="18" text-anchor="middle">fixed</text>`;
+  // extensometer marks
+  s+=`<line x1="${cx-L0*0.4*Math.min(grow,1.8)}" x2="${cx-L0*0.4*Math.min(grow,1.8)}" y1="${cy-60}" y2="${cy+60}" stroke="${org}" stroke-width="2" stroke-dasharray="4 3"/><line x1="${cx+L0*0.4*Math.min(grow,1.8)}" x2="${cx+L0*0.4*Math.min(grow,1.8)}" y1="${cy-60}" y2="${cy+60}" stroke="${org}" stroke-width="2" stroke-dasharray="4 3"/>`;
+  const wmid=12.5*widthProfile(0), wend=12.5*widthProfile(0.9);
+  s+=`<text x="16" y="${H-10}" font-size="19" fill="${ink}">Width: middle ${wmid.toFixed(2)} mm · near the shoulder ${wend.toFixed(2)} mm · gauge ${(50*(1+eps)).toFixed(2)} mm</text></svg>`;
+  $('spec').innerHTML=s;
+  // plot
+  const PW=900,PH=420,ml=80,mr=20,mt=16,mb=60; const xmax=Math.max(0.02,(m[7]?m[4]:m[4])*1.08), ymax=(m[7]?m[3]*(view==='both'?1.6:1.15):m[3]*1.15);
+  const X=v=>ml+v/xmax*(PW-ml-mr), Y=v=>PH-mb-v/ymax*(PH-mt-mb);
+  let p=`<svg viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Stress against strain">`;
+  for(let k=0;k<=5;k++){const v=ymax*k/5;p+=`<line x1="${ml}" x2="${PW-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${line}"/><text x="${ml-6}" y="${Y(v)+6}" font-size="17" fill="${mute}" text-anchor="end">${v.toFixed(0)}</text>`;}
+  for(let k=0;k<=5;k++){const v=xmax*k/5;p+=`<text x="${X(v)}" y="${PH-mb+24}" font-size="17" fill="${mute}" text-anchor="middle">${(100*v).toFixed(xmax<0.05?1:0)}%</text>`;}
+  p+=`<text x="${(ml+PW-mr)/2}" y="${PH-8}" font-size="18" fill="${ink}" text-anchor="middle">Engineering strain ε (extension ÷ 50 mm)</text><text transform="translate(16 ${(PH-mb+mt)/2}) rotate(-90)" font-size="18" fill="${ink}" text-anchor="middle">Stress (MPa)</text>`;
+  if(data.length>1) p+=`<polyline points="${data.map(d=>X(d[0])+','+Y(d[1])).join(' ')}" fill="none" stroke="${blue}" stroke-width="3"/>`;
+  if(view==='both'&&data.length>1){ const td=data.filter(d=>d[0]<=Math.min(eu,maxE)&&d[1]>0).map(d=>[d[0],d[1]*(1+d[0])]); if(td.length>1) p+=`<polyline points="${td.map(d=>X(d[0])+','+Y(d[1])).join(' ')}" fill="none" stroke="${css('--teal')}" stroke-width="2.5" stroke-dasharray="7 4"/>`; }
+  const R=results(); if(R.sy0&&m[7]){ const E=m[1]*1000; p+=`<line x1="${X(0.002)}" y1="${Y(0)}" x2="${X(0.002+ymax/E)}" y2="${Y(ymax)}" stroke="${org}" stroke-width="2" stroke-dasharray="6 4"/>`; }
+  if(m[7]&&eu&&maxE>eu){ p+=`<line x1="${X(eu)}" x2="${X(eu)}" y1="${Y(0)}" y2="${Y(ymax)}" stroke="${mute}" stroke-dasharray="3 4"/><text x="${X(eu)+6}" y="${mt+16}" font-size="17" fill="${ink}">neck starts (max load)</text>`; }
+  p+='</svg>'; $('plot').innerHTML=p; }
+function results(){ const E=m[1]*1000, out={}; const d=data.filter(x=>x[1]>0);
+  let Em=NaN; const fitp=d.filter(x=>x[1]>0.2*(m[2]||m[3]*0.3)&&x[1]<0.6*(m[2]||m[3]*0.6)&&x[0]<=maxE); if(fitp.length>2){ const n=fitp.length,sx=fitp.reduce((a,x)=>a+x[0],0),sy=fitp.reduce((a,x)=>a+x[1],0),sxx=fitp.reduce((a,x)=>a+x[0]*x[0],0),sxy=fitp.reduce((a,x)=>a+x[0]*x[1],0); Em=(n*sxy-sx*sy)/(n*sxx-sx*sx)/1000; }
+  let sy0=NaN; if(m[7]) for(let i=1;i<data.length;i++){ const [e,s]=data[i]; if(e-s/E>=0.002&&data[i][0]<=maxE+1e-9&&!Number.isFinite(sy0)){ sy0=s; } }
+  const uts=d.length?Math.max(...d.map(x=>x[1])):NaN;
+  const el=broke?(m[7]?data[data.length-1][0]-data[data.length-1][1]/E:data[data.length-1][0]):NaN;
+  let tough=0; for(let i=1;i<data.length;i++){ const de=data[i][0]-data[i-1][0]; if(de>0) tough+=de*(data[i][1]+data[i-1][1])/2; }
+  out.sy0=sy0;
+  const now=data.length?data[data.length-1]:[0,0];
+  const R=[[Number.isFinite(Em)?Em.toFixed(0):'…','E from slope, GPa'],[Number.isFinite(sy0)?sy0.toFixed(0):(m[7]?'…':'none (brittle)'),'0.2% offset yield, MPa'],[Number.isFinite(uts)?uts.toFixed(0):'…','Tensile strength, MPa'],[Number.isFinite(el)?(100*el).toFixed(1)+'%':'…','Elongation after fracture'],[(1000*(m[2]**2)/(2*E)/1000).toFixed(m[2]?2:0),'Resilience σy²/2E, MJ/m³'],[broke?tough.toFixed(0):'…','Toughness (area), MJ/m³'],[now[1].toFixed(0),'Stress now, MPa'],[(now[1]*37.5/1000).toFixed(2),'Load now, kN']];
+  $('reads').innerHTML=R.map(r=>`<div class="read"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');
+  $('msg').innerHTML=`<b>Data sheet (typical):</b> E ${m[1]} GPa, yield ${m[2]||'—'} MPa, tensile ${m[3]} MPa, elongation ${(100*m[4]).toFixed(m[4]<0.05?1:0)}%, Poisson's ratio ${m[6]}. Cross-section 12.5 × 3 mm = 37.5 mm².`+(unloading?' <b>Unloading:</b> the line drops with slope E; the strain left at zero load is permanent.':'');
+  return out; }
+function loop(){ for(let k=0;k<2;k++) step(); draw(); requestAnimationFrame(loop); }
+$('mats').innerHTML=Object.entries(M).map(([k,v])=>`<button type="button" data-k="${k}">${v[0]}</button>`).join('');
+document.querySelectorAll('#mats button').forEach(b=>b.onclick=()=>{mat=b.dataset.k;reset();});
+document.querySelectorAll('.knob input').forEach(e=>{const o=e.parentElement.querySelector('output');const sh=()=>o.textContent=['very slow','slow','medium','fast','faster','fastest'][+e.value-1];sh();e.addEventListener('input',sh);});
+$('go').onclick=()=>{ if(broke) return; running=!running; $('go').textContent=running?'Pause':'Continue'; };
+$('unload').onclick=()=>{ if(broke||!data.length||!m[7]) return; const s=data[data.length-1][1]; unloading={e0:eps,s0:s,phase:'down'}; running=true; $('go').textContent='Pause'; };
+$('reset').onclick=reset;
+document.querySelectorAll('#view button').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('#view button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+const q=new URLSearchParams(location.search); if(q.get('mat')&&M[q.get('mat')]) mat=q.get('mat');
+window.labData=()=>({mat,data});
+reset(); loop();
+}
+</script></body></html>

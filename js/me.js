@@ -1,4 +1,4 @@
-import { pageInit, fill, h, $, COURSE, authPanel, respId, runId, secLabel } from "./app.js?v=20261204095416";
+import { pageInit, fill, h, $, COURSE, authPanel, respId, runId, secLabel } from "./app.js?v=20261212041342";
 
 const b = await pageInit("me.html");
 const app = $("#app");

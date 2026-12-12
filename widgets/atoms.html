@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atoms in motion: live crystal simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precise bench instrument for an engineering-materials class: calm, exact, inviting to poke.
+   IDEA: a lab instrument panel: live picture of the physics, labelled knobs, big readouts.
+   PICTURE: the physics drawn large (diagram, chart or animation) that responds to every knob.
+   COLOUR and TYPE: course deck palette: navy ink, warm paper, blue signal, orange accent; Space Grotesk + Inter.
+   LAYOUT: title band, then picture beside controls and readouts, then guided tasks; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#F7F6F2,#0F1B2D);--panel:light-dark(#FFFFFF,#16263D);--ink:light-dark(#13233A,#E8EDF4);--mute:light-dark(#5D6878,#9FB0C6);--line:light-dark(#D9DEE6,#2A3D58);--blue:light-dark(#1F5FA8,#7FB0EE);--orange:light-dark(#B8621A,#F0A35A);--teal:light-dark(#2E8B7A,#6FD1BE);--warn:light-dark(#A8322A,#FF8A80);--soft:light-dark(#ECF1F8,#1C304C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px)}h2{font-size:22px}h3{font-size:17px}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.top{background:#13233A;color:#F2F1EC;padding-bottom:22px}
+.top .tag{font-size:14px;color:#BFD0E4;margin:0 0 8px}
+.top p.lead{max-width:70ch;margin:10px 0 0;color:#DCE5F0}
+.wrap{max-width:1240px;margin:0 auto}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig{position:relative;min-height:380px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:grid;gap:14px}
+.knob label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.knob output{font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+select,button,input[type=number]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}.presets button{font-size:14px;min-height:40px}
+.presets button[aria-pressed=true]{background:var(--blue);color:var(--panel);border-color:var(--blue)}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.read{background:var(--soft);border-radius:10px;padding:10px 12px}
+.read b{display:block;font:700 clamp(22px,3vw,28px)/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+.read.big{grid-column:1/-1}.read.big b{font-size:clamp(28px,4vw,38px)}
+.verdict{border-radius:10px;padding:12px 14px;font-weight:600}
+.ok{background:light-dark(#E3F2EE,#173A36);color:var(--teal)}.bad{background:light-dark(#F8E3E1,#3D1F1E);color:var(--warn)}.mid{background:light-dark(#FBEBDC,#3A2A18);color:var(--orange)}
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tasks .card p{margin:8px 0 0}.tasks ol{margin:8px 0 0;padding-left:20px}
+.step{font-size:13px;font-weight:700;color:var(--orange);text-transform:none}
+.note{font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+footer{font-size:14px;color:var(--mute)}
+svg text{font-family:Inter,sans-serif}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.tasks{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+</style><style>canvas{width:100%;display:block;border-radius:10px;background:var(--soft);touch-action:none}
+#plot svg{width:100%;height:auto;display:block}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.run{display:flex;gap:8px;flex-wrap:wrap}.run button{min-height:40px}</style></head><body>
+<header class="band top"><div class="wrap"><p class="tag">ENGR 220 Engineering Materials · Live simulation · S2, S4, S12</p><h1>Atoms in motion: a live crystal you can heat and shear</h1><p class="lead">Every dot is an atom, pulled and pushed by its neighbours through the bond-energy curve of S2 (a Lennard-Jones potential). Nothing here is animated by hand: the computer solves Newton's laws for every atom, many thousands of times a second. Heat the crystal and watch it expand and melt; shear it and watch it slip, with and without a dislocation; watch a vacancy wander.</p></div></header>
+<main class="band"><div class="wrap main">
+<div class="card"><h2 id="stitle">Scene</h2><canvas id="cv" width="900" height="560"></canvas>
+<div class="legend"><span><span class="dot" style="background:#1F5FA8"></span>6 neighbours: perfect crystal</span><span><span class="dot" style="background:#E08A2E"></span>5 neighbours</span><span><span class="dot" style="background:#C0392B"></span>7 neighbours</span><span><span class="dot" style="background:#9AA4B2"></span>other (surface, liquid)</span><span id="extraLeg"></span></div></div>
+<div class="ctrl">
+<div class="card ctrl"><h2>Scene</h2>
+<div class="presets" id="scenes"><button type="button" data-s="heat">Heat a crystal</button><button type="button" data-s="perfect">Shear a perfect crystal</button><button type="button" data-s="disl">Shear a crystal with a dislocation</button><button type="button" data-s="vac">Vacancy hopping</button></div>
+<div class="knob" id="kT"><label for="T">Temperature kT/ε <output></output></label><input id="T" type="range" min="0.01" max="0.6" step="0.01" value="0.05"></div>
+<div class="knob" id="kV"><label for="V">Shear speed (top layer) <output></output></label><input id="V" type="range" min="0" max="0.1" step="0.005" value="0.04"></div>
+<div class="run"><button type="button" id="play">Pause</button><button type="button" id="reset" class="secondary">Reset scene</button><button type="button" id="ramp" class="secondary">Heat slowly to melting</button></div>
+</div>
+<div class="card"><h2>Live numbers</h2><div class="reads" id="reads"></div><p class="note" id="msg" style="margin:10px 0 0"></p></div>
+</div></div></main>
+<section class="band" style="padding-top:0"><div class="wrap"><div class="card"><h2 id="ptitle">Live plot</h2><div id="plot"></div><p class="note" id="pnote"></p></div></div></section>
+<section class="band" style="padding-top:0"><div class="wrap tasks">
+<div class="card"><p class="step">Predict</p><h3>Guess first</h3><p id="tPredict"></p></div>
+<div class="card"><p class="step">Explore</p><h3>Find out</h3><ol id="tExplore"></ol></div>
+<div class="card"><p class="step">Explain</p><h3>One sentence each</h3><p id="tExplain"></p></div>
+</div></section>
+<footer class="band"><div class="wrap">Two-dimensional molecular dynamics: Lennard-Jones atoms (energy ε, size σ, mass m; cutoff 2.5σ), velocity-Verlet time steps of 0.005 in reduced time, gentle velocity rescaling as a thermostat. Temperatures are kT/ε: in this 2D model the crystal melts near kT/ε ≈ 0.4. Shear scenes: bottom two rows fixed, top two rows moved sideways at constant speed; shear stress = sideways force on the top rows ÷ crystal width. The dislocation scene starts with one extra half-row of atoms above the slip plane, as in the textbook picture of an edge dislocation. Real metals are 3D and their atoms bond differently; the numbers are in reduced units, but the mechanisms are the real ones.</footer>
+<script>
+// 2D Lennard-Jones molecular dynamics (reduced units: eps = sigma = m = 1). Shared by atoms.html.
+function MD(opt){
+  const S={n:0,x:[],y:[],vx:[],vy:[],fx:[],fy:[],kind:[],L:opt.L||0,H:opt.H||0,pbcx:!!opt.pbcx,pbcy:!!opt.pbcy,rc:2.5,dt:0.005,T:opt.T||0.05,t:0,drive:0,ftop:0,pe:0};
+  S.add=(x,y,k)=>{S.x.push(x);S.y.push(y);S.vx.push(0);S.vy.push(0);S.fx.push(0);S.fy.push(0);S.kind.push(k||0);S.n++;};
+  const rc2=S.rc*S.rc, ecut=4*(Math.pow(rc2,-6)-Math.pow(rc2,-3));
+  function wrap(d,P){return P? d-P*Math.round(d/P):d;}
+  S.forces=function(){
+    const n=S.n,fx=S.fx,fy=S.fy,x=S.x,y=S.y; for(let i=0;i<n;i++){fx[i]=0;fy[i]=0;}
+    // cell list
+    let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9; for(let i=0;i<n;i++){if(x[i]<minx)minx=x[i];if(x[i]>maxx)maxx=x[i];if(y[i]<miny)miny=y[i];if(y[i]>maxy)maxy=y[i];}
+    if(S.pbcx){minx=0;maxx=S.L;} if(S.pbcy){miny=0;maxy=S.H;}
+    const cs=S.rc, nx=Math.max(1,Math.floor((maxx-minx)/cs)), ny=Math.max(1,Math.floor((maxy-miny)/cs));
+    const cwx=(maxx-minx)/nx||1, cwy=(maxy-miny)/ny||1; const head=new Int32Array(nx*ny).fill(-1), next=new Int32Array(n);
+    const cxi=new Int32Array(n), cyi=new Int32Array(n);
+    for(let i=0;i<n;i++){let cx=Math.floor((x[i]-minx)/cwx),cy=Math.floor((y[i]-miny)/cwy);
+      if(S.pbcx)cx=((cx%nx)+nx)%nx; else cx=Math.min(nx-1,Math.max(0,cx));
+      if(S.pbcy)cy=((cy%ny)+ny)%ny; else cy=Math.min(ny-1,Math.max(0,cy));
+      cxi[i]=cx;cyi[i]=cy;const c=cy*nx+cx;next[i]=head[c];head[c]=i;}
+    let pe=0, ftop=0;
+    for(let i=0;i<n;i++){
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+        let cx=cxi[i]+dx, cy=cyi[i]+dy;
+        if(S.pbcx){cx=((cx%nx)+nx)%nx;} else if(cx<0||cx>=nx) continue;
+        if(S.pbcy){cy=((cy%ny)+ny)%ny;} else if(cy<0||cy>=ny) continue;
+        if((nx<3&&dx!==0&&S.pbcx&&dx===1&&nx===2)) {}
+        for(let j=head[cy*nx+cx];j>=0;j=next[j]){ if(j<=i) continue;
+          const ddx=wrap(x[i]-x[j],S.pbcx?S.L:0), ddy=wrap(y[i]-y[j],S.pbcy?S.H:0); const r2=ddx*ddx+ddy*ddy; if(r2>rc2||r2<1e-6) continue;
+          const ir2=1/r2, ir6=ir2*ir2*ir2, f=24*ir2*ir6*(2*ir6-1);
+          fx[i]+=f*ddx;fy[i]+=f*ddy;fx[j]-=f*ddx;fy[j]-=f*ddy; pe+=4*ir6*(ir6-1)-ecut;
+          if(S.kind[i]===2&&S.kind[j]!==2) ftop+=f*ddx; else if(S.kind[j]===2&&S.kind[i]!==2) ftop-=f*ddx;
+        }}
+    }
+    S.pe=pe; S.ftop=ftop; // x-force on the driven top layer from the rest
+  };
+  // neighbour duplicates in tiny periodic grids are avoided by keeping >=3 cells per periodic direction
+  S.step=function(k){
+    const dt=S.dt,n=S.n;
+    for(let s=0;s<k;s++){
+      for(let i=0;i<n;i++){ if(S.kind[i]>=1){ continue; } S.vx[i]+=0.5*dt*S.fx[i]; S.vy[i]+=0.5*dt*S.fy[i]; S.x[i]+=dt*S.vx[i]; S.y[i]+=dt*S.vy[i]; }
+      for(let i=0;i<n;i++){ if(S.kind[i]===2) S.x[i]+=dt*S.drive; if(S.pbcx){ if(S.x[i]<0)S.x[i]+=S.L; else if(S.x[i]>=S.L)S.x[i]-=S.L;} if(S.pbcy){ if(S.y[i]<0)S.y[i]+=S.H; else if(S.y[i]>=S.H)S.y[i]-=S.H;} }
+      S.forces();
+      let ke=0,m=0; for(let i=0;i<n;i++){ if(S.kind[i]>=1) continue; S.vx[i]+=0.5*dt*S.fx[i]; S.vy[i]+=0.5*dt*S.fy[i]; ke+=0.5*(S.vx[i]**2+S.vy[i]**2); m++; }
+      const Tn=m? ke/m : 0; // 2D: kT = KE per atom
+      if(m&&Tn>0){ const lam=Math.sqrt(1+0.02*(S.T/Tn-1)); for(let i=0;i<n;i++){ if(S.kind[i]>=1) continue; S.vx[i]*=lam; S.vy[i]*=lam; } }
+      S.Tnow=Tn; S.t+=dt;
+    }
+  };
+  S.seedVel=function(T){ for(let i=0;i<S.n;i++){ if(S.kind[i]>=1) continue; const a=Math.random()*6.2832, v=Math.sqrt(-2*T*Math.log(Math.random()+1e-12)); S.vx[i]=v*Math.cos(a); S.vy[i]=v*Math.sin(a);} let mx=0,my=0,m=0; for(let i=0;i<S.n;i++){if(S.kind[i]>=1)continue;mx+=S.vx[i];my+=S.vy[i];m++;} for(let i=0;i<S.n;i++){if(S.kind[i]>=1)continue;S.vx[i]-=mx/m;S.vy[i]-=my/m;} };
+  // nearest-neighbour statistics: mean NN distance and coordination per atom
+  S.neigh=function(rcut){ const n=S.n,c=new Uint8Array(n); let sum=0,cnt=0; const r2c=rcut*rcut;
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){ const dx=wrap(S.x[i]-S.x[j],S.pbcx?S.L:0), dy=wrap(S.y[i]-S.y[j],S.pbcy?S.H:0); const r2=dx*dx+dy*dy; if(r2<r2c){c[i]++;c[j]++;sum+=Math.sqrt(r2);cnt++;} }
+    return {coord:c, mean: cnt? sum/cnt : 0}; };
+  return S;
+}
+// ---- scene builders
+const A0=1.11; // T=0 triangular lattice spacing for LJ with rc = 2.5 (close to 2^(1/6))
+function sceneCluster(R,T){ // hexagonal crystal island in vacuum (free surfaces): expansion and melting
+  const S=MD({T}); const h=A0*Math.sqrt(3)/2;
+  for(let j=-R;j<=R;j++) for(let i=-R;i<=R;i++){ const x=(i+0.5*(j&1))*A0, y=j*h; if(x*x+y*y<=(R*A0)*(R*A0)) S.add(x,y,0); }
+  S.forces(); S.seedVel(T); return S; }
+function sceneSlab(N,rows,disl,T){ // periodic in x; bottom 2 rows fixed (kind 1), top 2 rows driven (kind 2)
+  const L=N*A0, h=A0*Math.sqrt(3)/2; const S=MD({L,pbcx:true,T});
+  const half=Math.floor(rows/2), xc=L/2, w=1.5*A0;
+  for(let j=0;j<rows;j++){ const up=disl&&j>=half; const m=up?N+1:N; const off=0.5*(j&1)*A0;
+    for(let k=0;k<m;k++){ let x=k*A0+off; if(up) x-= (A0/2)*(1+(2/Math.PI)*Math.atan((k*A0-xc)/w)); x=((x%L)+L)%L;
+      const kind=j<2?1:(j>=rows-2?2:0); S.add(x,j*h,kind); } }
+  S.H=rows*h; S.forces(); S.seedVel(T); return S; }
+function sceneVacancy(N,rows,T){ const L=N*A0, h=A0*Math.sqrt(3)/2; const S=MD({L,H:rows*h,pbcx:true,pbcy:true,T});
+  const skip=Math.floor(rows/2)*N+Math.floor(N/2);
+  let c=0; for(let j=0;j<rows;j++) for(let k=0;k<N;k++){ if(c++===skip) continue; S.add(k*A0+0.5*(j&1)*A0, j*h, 0); }
+  S.forces(); S.seedVel(T); return S; }
+if(typeof module!=='undefined') module.exports={MD,sceneCluster,sceneSlab,sceneVacancy,A0};
+
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=3)=>Number.isFinite(x)?x.toFixed(d):'—';
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color||'#888';};
+const TASKS={
+ heat:{t:'Heat a crystal: expansion and melting',p:'Heat the crystal from kT/ε = 0.05 to 0.3. Does the spacing between atoms grow, shrink or stay the same? At what temperature does the crystal lose its six-neighbour pattern?',e:['Press <b>Heat slowly to melting</b>. Watch the mean neighbour distance (plot).','Read the spacing at kT/ε = 0.05 and 0.25. What is the % expansion?','Where does the blue (6-neighbour) fraction collapse? That is melting.','Stop at 0.35, then cool to 0.05. Does a crystal come back? Are there defects (orange and red) left?'],x:'Why does a vibrating crystal take up more room (S2: the lopsided bond curve)? What is a liquid, in terms of neighbours?'},
+ perfect:{t:'Shear a perfect crystal',p:'How much shear stress does it take to slide a perfect crystal over itself: about the same as for a crystal with one dislocation, 10× more, or 100× more?',e:['Watch the stress rise as the top layer is pushed (plot).','Note the peak stress just before the rows slip: that is the crystal\'s ideal shear strength.','Read the shear modulus G from the starting slope. Compare the peak with Frenkel\'s estimate G/2π.','Then switch to <b>Shear a crystal with a dislocation</b> and compare.'],x:'Why does a whole plane of bonds have to break at once in a perfect crystal?'},
+ disl:{t:'Shear a crystal with a dislocation',p:'(Same question as the perfect crystal.) With one extra half-row of atoms present, does the crystal slip at a lower, equal or higher stress?',e:['Find the dislocation: the orange and red pair of atoms in the middle row.','Watch it glide sideways as the top is pushed. Each time it crosses the crystal, the top shifts by one atom spacing.','Compare the steady stress with the perfect crystal\'s peak (both are shown).','Raise the temperature to 0.15. Does the dislocation move more easily?'],x:'Explain the ratio of the two stresses with the carpet-wrinkle picture.'},
+ vac:{t:'Vacancy hopping',p:'Double the temperature from kT/ε = 0.15 to 0.3. Will the vacancy hop about twice as often, or many times more often?',e:['Find the missing atom (orange ring of 5-neighbour atoms).','At kT/ε = 0.15, count hops for 30 s (the counter does it). Then at 0.3.','Compare the ratio with 2.','Why does the vacancy move one way while atoms move the other?'],x:'Why does diffusion speed up so steeply with temperature (Arrhenius)?'}};
+let scene='heat',S=null,running=true,ramp=false,hist=[],hops=0,lastCoord=null,frames=0,peakPerfect=null,G=null,tsteps=0;
+function build(){ const T=+$('T').value; hist=[];hops=0;lastCoord=null;frames=0;G=null;tsteps=0;ramp=false;
+  if(scene==='heat') S=sceneCluster(9,T); else if(scene==='vac') S=sceneVacancy(24,16,T); else { S=sceneSlab(30,16,scene==='disl',0.01); S.drive=0; S.T=Math.min(T,0.15); }
+  if(scene==='perfect'||scene==='disl'){ for(let k=0;k<30;k++) S.step(50); S.t=0; S.drive=+$('V').value; }
+  const t=TASKS[scene]; $('stitle').textContent=t.t; $('tPredict').textContent=t.p; $('tExplore').innerHTML=t.e.map(x=>`<li>${x}</li>`).join(''); $('tExplain').textContent=t.x;
+  $('kV').style.display=(scene==='perfect'||scene==='disl')?'':'none'; $('ramp').style.display=scene==='heat'?'':'none';
+  document.querySelectorAll('#scenes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===scene));
+}
+function color(c){return c===6?'#1F5FA8':c===5?'#E08A2E':c===7?'#C0392B':'#9AA4B2';}
+let coord=null;
+function draw(){ const cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height; g.clearRect(0,0,W,H);
+  let minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9; for(let i=0;i<S.n;i++){minx=Math.min(minx,S.x[i]);maxx=Math.max(maxx,S.x[i]);miny=Math.min(miny,S.y[i]);maxy=Math.max(maxy,S.y[i]);}
+  if(S.pbcx){minx=0;maxx=S.L;} if(S.pbcy){miny=0;maxy=S.H;}
+  if(scene==='heat'){minx=-13;maxx=13;miny=-10;maxy=10;}
+  const sc=Math.min((W-30)/(maxx-minx+1.2),(H-30)/(maxy-miny+1.2)), ox=W/2-sc*(minx+maxx)/2, oy=H/2+sc*(miny+maxy)/2, r=0.47*sc;
+  for(let i=0;i<S.n;i++){ const X=ox+sc*S.x[i],Y=oy-sc*S.y[i]; g.beginPath(); g.arc(X,Y,r,0,6.2832);
+    g.fillStyle=S.kind[i]===1?'#5D6878':S.kind[i]===2?'#13233A':(coord?color(coord[i]):'#1F5FA8'); g.fill(); }
+  if(scene==='perfect'||scene==='disl'){ g.fillStyle=css('--ink'); g.font='15px Inter, sans-serif'; g.fillText('fixed bottom rows',10,H-8); g.fillText('top rows pushed →',10,18);}
+}
+function plot(){ const W=900,Hh=300,ml=64,mr=20,mt=16,mb=46; const ink=css('--ink'),mute=css('--mute'),line=css('--line'),blue=css('--blue'),org=css('--orange');
+  let xs,ys,xl,yl,ref=null,lab='';
+  if(scene==='heat'){ xs=hist.map(h=>h[0]); ys=hist.map(h=>h[1]); xl='Temperature kT/ε'; yl='Mean neighbour distance (σ)'; }
+  else if(scene==='vac'){ xs=hist.map(h=>h[0]); ys=hist.map(h=>h[1]); xl='Time (reduced units)'; yl='Vacancy hops counted'; }
+  else { xs=hist.map(h=>h[0]); ys=hist.map(h=>h[1]); xl='Shear displacement of the top rows (atom spacings)'; yl='Shear stress (ε/σ²)'; }
+  const pts=xs.map((x,i)=>[x,ys[i]]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));
+  let x0=Math.min(...pts.map(p=>p[0]),0),x1=Math.max(...pts.map(p=>p[0]),scene==='heat'?0.5:1),y0=Math.min(...pts.map(p=>p[1]),0),y1=Math.max(...pts.map(p=>p[1]),0.1);
+  if(scene==='heat'){x0=0;x1=0.6;y0=1.10;y1=1.22;} if(scene==='perfect'||scene==='disl'){y1=Math.max(y1,peakPerfect||1)*1.1;y0=Math.min(y0,-0.5);} 
+  const X=v=>ml+(v-x0)/(x1-x0||1)*(W-ml-mr), Y=v=>Hh-mb-(v-y0)/(y1-y0||1)*(Hh-mt-mb);
+  let s=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${yl} against ${xl}">`;
+  for(let k=0;k<=4;k++){const v=y0+(y1-y0)*k/4;s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${line}"/><text x="${ml-6}" y="${Y(v)+4}" font-size="12" fill="${mute}" text-anchor="end">${v.toFixed(scene==='heat'?3:2)}</text>`;}
+  for(let k=0;k<=5;k++){const v=x0+(x1-x0)*k/5;s+=`<text x="${X(v)}" y="${Hh-mb+18}" font-size="12" fill="${mute}" text-anchor="middle">${v.toFixed(2)}</text>`;}
+  s+=`<text x="${(ml+W-mr)/2}" y="${Hh-8}" font-size="13" fill="${ink}" text-anchor="middle">${xl}</text><text transform="translate(14 ${(Hh-mb+mt)/2}) rotate(-90)" font-size="13" fill="${ink}" text-anchor="middle">${yl}</text>`;
+  if(scene==='disl'&&peakPerfect){s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(peakPerfect)}" y2="${Y(peakPerfect)}" stroke="${org}" stroke-dasharray="6 5"/><text x="${W-mr-4}" y="${Y(peakPerfect)-6}" font-size="13" fill="${org}" text-anchor="end">perfect crystal peak ${peakPerfect.toFixed(2)}</text>`;}
+  if(pts.length>1) s+=`<polyline points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="${blue}" stroke-width="2.5"/>`;
+  s+='</svg>'; $('plot').innerHTML=s; $('ptitle').textContent=yl+' vs '+xl.toLowerCase();
+}
+function analyse(){ const q=S.neigh(1.45); coord=q.coord; let n6=0,mob=0; for(let i=0;i<S.n;i++){ if(S.kind[i]>=1) continue; mob++; if(q.coord[i]===6) n6++; }
+  let R=[];
+  if(scene==='heat'){ hist.push([S.Tnow,q.mean]); if(hist.length>600)hist.shift();
+    const lo=hist.filter(h=>h[0]<0.08), hi=hist.filter(h=>h[0]>0.22&&h[0]<0.28); const rlo=lo.length?lo.reduce((a,h)=>a+h[1],0)/lo.length:NaN, rhi=hi.length?hi.reduce((a,h)=>a+h[1],0)/hi.length:NaN;
+    R=[[f(S.Tnow,3),'Temperature now, kT/ε'],[f(q.mean,4),'Mean neighbour distance, σ'],[f(100*n6/mob,0)+'%','Atoms with 6 neighbours'],[Number.isFinite(rlo/rhi)?f(100*(rhi-rlo)/rlo,1)+'%':'heat to 0.25','Expansion, 0.05 → 0.25']];
+    $('msg').innerHTML=n6/mob<0.4?'<b>Melted:</b> most atoms no longer have six neighbours.':'Crystal: the surface atoms (gray) have fewer neighbours; the inside is blue.';
+    $('pnote').textContent='Each point is the mean nearest-neighbour distance at that moment. Slope ÷ spacing = thermal expansion coefficient (reduced units). The jump near 0.4 is melting.'; }
+  else if(scene==='vac'){ if(lastCoord){ let ch=0; for(let i=0;i<S.n;i++) if((lastCoord[i]===5)!==(q.coord[i]===5)) ch++; if(ch>=4) hops++; } lastCoord=q.coord; hist.push([S.t,hops]); if(hist.length>800)hist.shift();
+    R=[[f(S.Tnow,3),'Temperature, kT/ε'],[hops,'Hops counted'],[f(hops/Math.max(S.t,1e-9)*100,2),'Hops per 100 time units'],[S.n,'Atoms']];
+    $('msg').textContent='A hop: a neighbour jumps into the hole, so the hole moves one spacing the other way.'; $('pnote').textContent='Count resets with Reset scene. Compare the slope at two temperatures.'; }
+  else { const disp=S.drive*S.t/A0, tau=-S.ftop/S.L; hist.push([disp,tau]); if(hist.length>1200)hist.shift();
+    let ipk=0; hist.forEach((h,i)=>{ if(h[1]>hist[ipk][1]) ipk=i; });
+    if(G===null&&scene==='perfect'&&hist.length>ipk+5&&hist[hist.length-1][1]<0.7*hist[ipk][1]){ const p=hist.slice(0,ipk).filter(h=>h[1]<0.6*hist[ipk][1]&&h[0]>0.002); if(p.length>3){ const sx=p.reduce((a,h)=>a+h[0],0),sy=p.reduce((a,h)=>a+h[1],0),sxx=p.reduce((a,h)=>a+h[0]*h[0],0),sxy=p.reduce((a,h)=>a+h[0]*h[1],0),n=p.length; const slope=(n*sxy-sx*sy)/(n*sxx-sx*sx); G=slope*(S.H-3*0.96)/A0; } }
+    const pk=Math.max(...hist.map(h=>h[1])); if(scene==='perfect') peakPerfect=Math.max(peakPerfect||0,pk);
+    const tail=hist.filter(h=>h[0]>0.4); const mean=tail.length?tail.reduce((a,h)=>a+h[1],0)/tail.length:NaN;
+    R=scene==='perfect'?[[f(tau,2),'Shear stress now'],[f(pk,2),'Peak stress (ideal strength)'],[G?f(G,1):'…','Shear modulus G from slope'],[G?f(G/(2*Math.PI),2):'…','Frenkel estimate G/2π']]:[[f(tau,2),'Shear stress now'],[f(mean,3),'Average glide stress'],[peakPerfect?f(peakPerfect,2):'run perfect first','Perfect-crystal peak'],[peakPerfect&&mean>0?f(peakPerfect/Math.max(mean,0.01),0)+'×':'—','Perfect peak ÷ glide stress']];
+    $('msg').innerHTML=scene==='perfect'?'All the bonds across the slip plane must stretch together before the rows jump: a large stress.':'Only the bonds at the dislocation core rearrange at each step, so a small stress keeps it gliding.';
+    $('pnote').textContent='Stress in reduced units (ε/σ²). Frenkel\'s sine-shaped estimate G/2π lands close to the simulated peak. Real metals yield about a thousand times lower because they contain dislocations: run the next scene.'; }
+  $('reads').innerHTML=R.map(r=>`<div class="read"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');
+}
+function loop(){ if(running){ const n=scene==='heat'?25:20; S.step(n); tsteps+=n; if(ramp){ S.T=Math.min(0.6,S.T+0.00025); $('T').value=S.T.toFixed(2); $('T').dispatchEvent(new Event('show')); }
+  frames++; if(frames%8===0){ analyse(); plot(); } draw(); } requestAnimationFrame(loop); }
+document.querySelectorAll('.knob input').forEach(e=>{const o=e.parentElement.querySelector('output');const sh=()=>o.textContent=(+e.value).toFixed(e.id==='T'?2:3);sh();e.addEventListener('show',sh);e.addEventListener('input',()=>{sh(); if(!S)return; if(e.id==='T'){ S.T=(scene==='perfect'||scene==='disl')?Math.min(+e.value,0.2):+e.value; ramp=false;} if(e.id==='V') S.drive=+e.value;});});
+document.querySelectorAll('#scenes button').forEach(b=>b.onclick=()=>{scene=b.dataset.s; if(scene==='heat'){$('T').value=0.05;} if(scene==='vac'){$('T').value=0.15;} if(scene==='perfect'||scene==='disl'){$('T').value=0.01;} document.querySelectorAll('.knob input').forEach(x=>x.dispatchEvent(new Event('show'))); build();});
+$('play').onclick=()=>{running=!running;$('play').textContent=running?'Pause':'Play';};
+$('reset').onclick=build; $('ramp').onclick=()=>{ S.T=+$('T').value; ramp=true; };
+const qs=new URLSearchParams(location.search).get('scene'); if(qs&&TASKS[qs]) scene=qs;
+if(scene==='vac')$('T').value=0.15; if(scene==='perfect'||scene==='disl')$('T').value=0.01;
+document.querySelectorAll('.knob input').forEach(x=>x.dispatchEvent(new Event('show')));
+window.labHist=()=>({scene,hist,peakPerfect,G});
+build(); analyse(); plot(); loop();
+}
+</script></body></html>
