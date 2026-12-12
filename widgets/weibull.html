@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weibull statistics of ceramic strength</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precise bench instrument for an engineering-materials class: calm, exact, inviting to poke.
+   IDEA: a lab instrument panel: live picture of the physics, labelled knobs, big readouts.
+   PICTURE: the physics drawn large (diagram, chart or animation) that responds to every knob.
+   COLOUR and TYPE: course deck palette: navy ink, warm paper, blue signal, orange accent; Space Grotesk + Inter.
+   LAYOUT: title band, then picture beside controls and readouts, then guided tasks; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#F7F6F2,#0F1B2D);--panel:light-dark(#FFFFFF,#16263D);--ink:light-dark(#13233A,#E8EDF4);--mute:light-dark(#5D6878,#9FB0C6);--line:light-dark(#D9DEE6,#2A3D58);--blue:light-dark(#1F5FA8,#7FB0EE);--orange:light-dark(#B8621A,#F0A35A);--teal:light-dark(#2E8B7A,#6FD1BE);--warn:light-dark(#A8322A,#FF8A80);--soft:light-dark(#ECF1F8,#1C304C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px)}h2{font-size:22px}h3{font-size:17px}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.top{background:#13233A;color:#F2F1EC;padding-bottom:22px}
+.top .tag{font-size:14px;color:#BFD0E4;margin:0 0 8px}
+.top p.lead{max-width:70ch;margin:10px 0 0;color:#DCE5F0}
+.wrap{max-width:1240px;margin:0 auto}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig{position:relative;min-height:380px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:grid;gap:14px}
+.knob label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.knob output{font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+select,button,input[type=number]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}.presets button{font-size:14px;min-height:40px}
+.presets button[aria-pressed=true]{background:var(--blue);color:var(--panel);border-color:var(--blue)}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.read{background:var(--soft);border-radius:10px;padding:10px 12px}
+.read b{display:block;font:700 clamp(22px,3vw,28px)/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+.read.big{grid-column:1/-1}.read.big b{font-size:clamp(28px,4vw,38px)}
+.verdict{border-radius:10px;padding:12px 14px;font-weight:600}
+.ok{background:light-dark(#E3F2EE,#173A36);color:var(--teal)}.bad{background:light-dark(#F8E3E1,#3D1F1E);color:var(--warn)}.mid{background:light-dark(#FBEBDC,#3A2A18);color:var(--orange)}
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tasks .card p{margin:8px 0 0}.tasks ol{margin:8px 0 0;padding-left:20px}
+.step{font-size:13px;font-weight:700;color:var(--orange);text-transform:none}
+.note{font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+footer{font-size:14px;color:var(--mute)}
+svg text{font-family:Inter,sans-serif}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.tasks{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+
+<style>.svgbox svg{width:100%;height:auto;display:block}.run{display:flex;gap:8px;flex-wrap:wrap}</style></head><body>
+<header class="band top"><div class="wrap"><p class="tag">ENGR 220 Engineering Materials · Live simulation · S37–S38</p><h1>Why ceramics scatter: flaws, bend tests and the Weibull plot</h1><p class="lead">Every ceramic bar holds a random population of tiny flaws, and it breaks at its worst one. Test a batch of bars in bending and watch the strengths scatter. Plot them on Weibull axes to get the modulus m, then see why big parts are weaker than small test bars, and how to pick a design stress for one failure in a million.</p></div></header>
+<main class="band"><div class="wrap main">
+<div class="card"><h2>Bend tests</h2><canvas id="cv" width="900" height="250" style="width:100%;border-radius:10px;border:1px solid var(--line)"></canvas><div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px"><div><h3 style="margin:4px 0">Strength histogram</h3><div id="hist" class="svgbox"></div></div><div><h3 style="margin:4px 0">Weibull plot</h3><div id="wb" class="svgbox"></div></div></div></div>
+<div class="ctrl"><div class="card ctrl"><h2>Material and specimens</h2><div class="presets" id="mat"></div>
+<div class="knob"><label for="n">Bars in the batch <output id="no"></output></label><input id="n" type="range" min="10" max="60" step="1" value="30"></div>
+<div class="knob"><label for="v">Bar size (stressed volume) <output id="vo"></output></label><input id="v" type="range" min="0" max="3" step="0.5" value="0"></div>
+<div class="knob"><label for="s">Design stress <output id="so"></output></label><input id="s" type="range" min="50" max="600" step="5" value="200"></div>
+<div class="run"><button type="button" id="go">Test the batch</button><button type="button" id="fast">Test instantly</button></div></div>
+<div class="card"><h2>Results</h2><div class="reads" id="reads"></div><p class="note" id="msg" style="margin:10px 0 0"></p></div></div></div></main>
+<section class="band" style="padding-top:0"><div class="wrap tasks">
+<div class="card"><p class="step">Predict</p><h3>Guess first</h3><p>Thirty identical alumina bars: will they all break near the same stress? A part 100 times bigger than the test bar: same strength, or weaker?</p></div>
+<div class="card"><p class="step">Explore</p><h3>Find out</h3><ol><li>Alumina, 30 bars: read the mean, the scatter and m from the plot.</li><li>Repeat with chalk-like brick: what changes on the Weibull plot?</li><li>Raise the volume 100 times (10²): how much weaker? Compare with σ₀(V₀/V)<sup>1/m</sup>.</li><li>Find the design stress for 1 failure in 10 000.</li></ol></div>
+<div class="card"><p class="step">Explain</p><h3>One sentence each</h3><p>Why does a high m mean a more reliable ceramic? Why can't you use the average strength as the design stress?</p></div>
+</div></section>
+<footer class="band"><div class="wrap">Model: each bar holds a Poisson number of flaws (mean λ·V); flaw sizes follow a power law, P(a &gt; x) = (a<sub>min</sub>/x)<sup>m/2</sup>; a bar breaks at the stress where its largest flaw reaches K<sub>IC</sub>: σ = K<sub>IC</sub>/(Y√(πa)), Y = 1.12, stress taken as uniform over the stressed volume. Weakest-link statistics then give exactly a two-parameter Weibull distribution, P<sub>f</sub> = 1 − exp[−(V/V₀)(σ/σ₀)<sup>m</sup>]. Plot positions F = (i − 0.5)/n; m and σ₀ from a least-squares fit of ln ln(1/(1 − F)) on ln σ. Material constants (K<sub>IC</sub>, a<sub>min</sub>, λ) are chosen to give typical σ₀ and m (alumina about 400 MPa, m ≈ 10; silicon nitride about 700 MPa, m ≈ 15; brick-like about 20 MPa, m ≈ 5).</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color||'#888';};
+const C=()=>({ink:css('--ink'),mute:css('--mute'),line:css('--line'),blue:css('--blue'),org:css('--orange'),teal:css('--teal'),warn:css('--warn'),soft:css('--soft'),panel:css('--panel')});
+const fmt=(v,d=0)=>Number.isFinite(v)?v.toFixed(d):'…';
+const reads=(id,R)=>{$(id).innerHTML=R.map(r=>`<div class="read${r[2]?' big':''}"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');};
+function axes(o){ // o: {W,H,ml,mr,mt,mb,xmin,xmax,ymin,ymax,xlog,ylog,xl,yl,xt,yt,xf,yf}
+  const c=C(); const lx=v=>o.xlog?Math.log10(v):v, ly=v=>o.ylog?Math.log10(v):v;
+  const X=v=>o.ml+(lx(v)-lx(o.xmin))/(lx(o.xmax)-lx(o.xmin))*(o.W-o.ml-o.mr), Y=v=>o.H-o.mb-(ly(v)-ly(o.ymin))/(ly(o.ymax)-ly(o.ymin))*(o.H-o.mt-o.mb);
+  let s=`<svg viewBox="0 0 ${o.W} ${o.H}" role="img" aria-label="${o.aria||'chart'}">`;
+  for(const v of o.yt){s+=`<line x1="${o.ml}" x2="${o.W-o.mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c.line}"/><text x="${o.ml-6}" y="${Y(v)+6}" font-size="17" fill="${c.mute}" text-anchor="end">${(o.yf||String)(v)}</text>`;}
+  for(const v of o.xt){s+=`<text x="${X(v)}" y="${o.H-o.mb+24}" font-size="17" fill="${c.mute}" text-anchor="middle">${(o.xf||String)(v)}</text>`;}
+  s+=`<text x="${(o.ml+o.W-o.mr)/2}" y="${o.H-8}" font-size="18" fill="${c.ink}" text-anchor="middle">${o.xl}</text><text transform="translate(18 ${(o.H-o.mb+o.mt)/2}) rotate(-90)" font-size="18" fill="${c.ink}" text-anchor="middle">${o.yl}</text>`;
+  return {s,X,Y,c}; }
+const sup=n=>String(n).split('').map(ch=>'⁰¹²³⁴⁵⁶⁷⁸⁹⁻'['0123456789-'.indexOf(ch)]).join('');
+const pow10=v=>'10'+sup(Math.round(Math.log10(v)));
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const MAT={alumina:{n:'Alumina',m:10,s0:400,K:4},si3n4:{n:'Silicon nitride',m:15,s0:700,K:6},glass:{n:'Soda-lime glass',m:7,s0:120,K:0.75},brick:{n:'Brick-like',m:5,s0:20,K:1}};
+let mat='alumina',S=[],shown=0,t0=0,seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};function seedAt(k){seed=((k*2654435761)%2147483646)+1;for(let i=0;i<20;i++)rnd();}seedAt(7);
+function poisson(l){if(l>60){const z=Math.sqrt(-2*Math.log(rnd()+1e-12))*Math.cos(2*Math.PI*rnd());return Math.max(0,Math.round(l+Math.sqrt(l)*z));}let L=Math.exp(-l),k=0,p=1;do{k++;p*=rnd();}while(p>L&&k<1000);return k-1;}
+// choose lambda (flaws per unit V0) and amin so that weakest-link gives sigma0: P(sigma_bar>s)=exp(-lam V (s/s_amin)^m) where s_amin=K/(Y sqrt(pi amin)); set lam=50, s_amin = s0*lam^(1/m)
+function bar(M,V){const lam=50,sa=M.s0*Math.pow(lam,1/M.m),Y=1.12,amin=Math.pow(M.K/(Y*sa),2)/Math.PI;const N=Math.max(1,poisson(lam*V));let amax=0;for(let i=0;i<N;i++){const a=amin*Math.pow(rnd(),-2/M.m);if(a>amax)amax=a;}return {s:M.K/(Y*Math.sqrt(Math.PI*amax)),a:amax*1e6,N};}
+function test(){const M=MAT[mat],V=Math.pow(10,+$('v').value),n=+$('n').value;S=[];for(let i=0;i<n;i++)S.push(bar(M,V));shown=0;t0=performance.now();}
+function fit(arr){const s=arr.map(b=>b.s).sort((a,b)=>a-b),n=s.length;const X=s.map(Math.log),Yv=s.map((v,i)=>Math.log(Math.log(1/(1-(i+0.5)/n))));const mx=X.reduce((a,b)=>a+b)/n,my=Yv.reduce((a,b)=>a+b)/n;let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(X[i]-mx)*(Yv[i]-my);sxx+=(X[i]-mx)**2;}const m=sxy/sxx,b=my-m*mx;return {m,s0:Math.exp(-b/m),X,Yv,s};}
+function draw(){const c=C(),M=MAT[mat],V=Math.pow(10,+$('v').value),sd=+$('s').value;if(S.length&&shown<S.length){shown=Math.min(S.length,Math.floor((performance.now()-t0)/90)+1);}
+ const cv=$('cv'),g=cv.getContext('2d');g.clearRect(0,0,900,250);const n=S.length,w=Math.min(26,860/Math.max(1,n)-4);
+ for(let i=0;i<n;i++){const x=20+i*(w+4),broken=i<shown-1||(i===shown-1);const b=S[i];g.fillStyle=broken?'#c9ced6':'#e8e2d4';const h=120;if(broken){g.save();g.translate(x+w/2,140);g.fillRect(-w/2,-h/2,w/2-1,h);g.fillRect(1,-h/2,w/2-1,h);g.restore();g.fillStyle='#c0392b';g.fillRect(x+w/2-1,80,2,6);}else g.fillRect(x,80,w,120);
+  if(broken){const hh=Math.min(70,b.s/M.s0*40);g.fillStyle='#1f5fa8';g.fillRect(x,230-hh/2-10,w,hh/2);}}
+ g.fillStyle=C().ink;g.font='15px Inter';g.fillText(`${M.n}: ${shown} of ${n} bars broken · stressed volume ${V>=1?V.toFixed(0):V} × V₀ · blue = breaking stress`,20,30);
+ const done=S.slice(0,shown);const F=done.length>=3?fit(done):null;
+ const smax=M.s0*1.8,nb=16,h=new Array(nb).fill(0);done.forEach(b=>h[Math.min(nb-1,Math.floor(b.s/smax*nb))]++);
+ const o={W:440,H:280,ml:56,mr:10,mt:10,mb:48,xmin:0,xmax:smax,ymin:0,ymax:Math.max(4,...h)+1,xl:'Strength (MPa)',yl:'Bars',xt:[0,Math.round(smax/3),Math.round(2*smax/3)],yt:[0,Math.max(4,...h)+1]};const A=axes(o);let s=A.s;h.forEach((v,i)=>s+=`<rect x="${A.X(i*smax/nb)}" y="${A.Y(v)}" width="${A.X(smax/nb)-A.X(0)-1}" height="${A.Y(0)-A.Y(v)}" fill="${c.blue}" opacity=".85"/>`);s+=`<line x1="${A.X(sd)}" x2="${A.X(sd)}" y1="${A.Y(0)}" y2="${A.Y(o.ymax)}" stroke="${c.org}" stroke-width="2.5"/>`;$('hist').innerHTML=s+'</svg>';
+ const lo=Math.log(M.s0*0.3),hi=Math.log(M.s0*1.6);const o2={W:440,H:280,ml:56,mr:10,mt:10,mb:48,xmin:lo,xmax:hi,ymin:-5,ymax:2,xl:'ln σ (σ in MPa)',yl:'ln ln[1/(1 − F)]',xt:[+(lo+0.1).toFixed(1),+((lo+hi)/2).toFixed(1),+(hi-0.15).toFixed(1)],yt:[-5,-3,-1,1]};const B=axes(o2);let w2=B.s;
+ if(F){F.X.forEach((x,i)=>{if(x>lo&&x<hi)w2+=`<circle cx="${B.X(x)}" cy="${B.Y(Math.max(-5,F.Yv[i]))}" r="5" fill="${c.blue}"/>`;});const L0=Math.log(F.s0),xa=Math.max(lo,L0-5/F.m),xb=Math.min(hi,L0+2/F.m);w2+=`<line x1="${B.X(xa)}" y1="${B.Y(F.m*(xa-L0))}" x2="${B.X(xb)}" y2="${B.Y(F.m*(xb-L0))}" stroke="${c.org}" stroke-width="2.5"/><text x="${B.X(lo)+8}" y="${B.Y(1.4)}" font-size="16" fill="${c.org}">slope m = ${F.m.toFixed(1)}</text>`;}
+ $('wb').innerHTML=w2+'</svg>';
+ const mean=done.length?done.reduce((a,b)=>a+b.s,0)/done.length:0,sdv=done.length>1?Math.sqrt(done.reduce((a,b)=>a+(b.s-mean)**2,0)/(done.length-1)):0;
+ const Pf=1-Math.exp(-V*Math.pow(sd/M.s0,M.m));const s6=M.s0*Math.pow(-Math.log(1-1e-4)/V,1/M.m);
+ reads('reads',[[done.length?mean.toFixed(0)+' ± '+sdv.toFixed(0)+' MPa':'—','Mean ± s.d. of broken bars'],[F?F.m.toFixed(1):'—','Weibull modulus m (fit)'],[F?F.s0.toFixed(0)+' MPa':'—','σ₀ (fit, this volume)'],[Pf<1e-6?Pf.toExponential(1):Pf.toPrecision(2),`P_f at ${sd} MPa (model)`],[s6.toFixed(0)+' MPa','Stress for P_f = 10⁻⁴ (model)']]);
+ $('msg').innerHTML=`Model: m = ${M.m}, σ₀ = ${M.s0} MPa at V₀. Size effect: σ scales as (V₀/V)<sup>1/m</sup> = ${Math.pow(1/V,1/M.m).toFixed(2)} here.`;requestAnimationFrame(draw);}
+$('mat').innerHTML=Object.entries(MAT).map(([k,v])=>`<button type="button" data-k="${k}">${v.n}</button>`).join('');
+document.querySelectorAll('#mat button').forEach(b=>b.onclick=()=>{mat=b.dataset.k;press();S=[];$('s').max=Math.round(MAT[mat].s0*1.5);$('s').min=Math.max(1,Math.round(MAT[mat].s0*0.1));$('s').value=Math.round(MAT[mat].s0*0.5);sh();});
+const press=()=>document.querySelectorAll('#mat button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===mat));
+const sh=()=>{$('no').textContent=$('n').value;$('vo').textContent='× '+Math.pow(10,+$('v').value).toFixed(+$('v').value%1?1:0)+' V₀';$('so').textContent=$('s').value+' MPa';};['n','v','s'].forEach(k=>$(k).oninput=sh);
+$('go').onclick=()=>test();$('fast').onclick=()=>{test();shown=S.length;t0=-1e9;};
+const q=new URLSearchParams(location.search);if(q.get('mat')&&MAT[q.get('mat')])mat=q.get('mat');press();$('s').max=Math.round(MAT[mat].s0*1.5);$('s').value=q.get('s')||Math.round(MAT[mat].s0*0.5);if(q.get('v'))$('v').value=q.get('v');if(q.get('seed'))seedAt(+q.get('seed'));sh();if(q.get('run')){test();shown=S.length;t0=-1e9;}
+window.batch=(k,v,n,sd)=>{mat=k;seedAt(sd||7);$('v').value=v;$('n').value=n;test();shown=S.length;t0=-1e9;const F=fit(S);const mean=S.reduce((a,b)=>a+b.s,0)/S.length;return {m:+F.m.toFixed(2),s0:+F.s0.toFixed(1),mean:+mean.toFixed(1),min:+Math.min(...S.map(b=>b.s)).toFixed(1),max:+Math.max(...S.map(b=>b.s)).toFixed(1)};};
+draw();
+
+}
+</script></body></html>

@@ -90,6 +90,18 @@ export const COURSE = {
   "casting": {
    "name": "Casting solidification lab",
    "file": "widgets/casting.html"
+  },
+  "polymer": {
+   "name": "Polymer chains and glass transition lab",
+   "file": "widgets/polymer.html"
+  },
+  "weibull": {
+   "name": "Brittle strength and Weibull lab",
+   "file": "widgets/weibull.html"
+  },
+  "composite": {
+   "name": "Composite rule-of-mixtures lab",
+   "file": "widgets/composite.html"
   }
  },
  "sessions": [
@@ -2595,6 +2607,737 @@ export const COURSE = {
    ],
    "widget": "ttt",
    "deck": "slides/week11.pdf#page=8",
+   "quiz": null
+  },
+  {
+   "id": "S34",
+   "week": 12,
+   "day": "Wed",
+   "date": "2027-04-14",
+   "title": "Polymers I: chains, molecular weight and structure",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "A shopping bag and a bullet-resistant fibre can both be made of polyethylene, the same –CH₂–CH₂– repeat unit. What mainly makes the fibre so much stronger?",
+     "options": [
+      {
+       "k": "A",
+       "t": "A different chemical element added"
+      },
+      {
+       "k": "B",
+       "t": "Much longer chains, highly aligned and crystalline"
+      },
+      {
+       "k": "C",
+       "t": "It is cross-linked like rubber"
+      },
+      {
+       "k": "D",
+       "t": "It is mixed with steel wire"
+      }
+     ]
+    }
+   ],
+   "exit": "Why does a polymer have a molecular-weight distribution rather than a single molecular weight, and which average (Mₙ or M_w) is larger?",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: bag or body armour?"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: mers, chains, degree of polymerization, Mₙ and M_w"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: why can't you melt a tyre?"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 2: linear, branched, cross-linked, network; thermoplastic vs thermoset; tacticity"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: grow the chains"
+    ],
+    [
+     9,
+     "active",
+     "Pair problem: Mₙ, M_w and DP"
+    ],
+    [
+     4,
+     "active",
+     "Real world: UHMWPE · Project M2 due"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "polymer",
+   "deck": "slides/week12.pdf#page=2",
+   "quiz": null
+  },
+  {
+   "id": "S35",
+   "week": 12,
+   "day": "Fri",
+   "date": "2027-04-16",
+   "title": "Polymers II: crystallinity, the glass transition and mechanical behaviour",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "A clear PET water bottle (T_g about 75 °C) is left in a car at 90 °C. What happens?",
+     "options": [
+      {
+       "k": "A",
+       "t": "Nothing: PET melts at 255 °C"
+      },
+      {
+       "k": "B",
+       "t": "It softens and deforms: above T_g its amorphous regions go rubbery"
+      },
+      {
+       "k": "C",
+       "t": "It becomes brittle like glass"
+      },
+      {
+       "k": "D",
+       "t": "It crystallizes and gets stiffer than before"
+      }
+     ]
+    }
+   ],
+   "exit": "Why does crystallinity keep a polymer stiff above its glass transition?",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: the bottle in the hot car"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: crystallinity; density method; spherulites"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: clear vs cloudy plastics"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 2: T_g and T_m; modulus vs temperature; viscoelasticity, creep"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: heat six polymers"
+    ],
+    [
+     9,
+     "active",
+     "Pair problem: crystallinity from density"
+    ],
+    [
+     4,
+     "active",
+     "Real world: Challenger’s O-rings"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "polymer",
+   "deck": "slides/week12.pdf#page=13",
+   "quiz": null
+  },
+  {
+   "id": "S36",
+   "week": 12,
+   "day": "Mon",
+   "date": "2027-04-19",
+   "title": "Polymers III: processing, additives and recycling",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "An injection-molded phone case has a 1.5 mm wall. The designer wants a 3 mm wall for stiffness. How does the cooling time in the mold change?",
+     "options": [
+      {
+       "k": "A",
+       "t": "About the same"
+      },
+      {
+       "k": "B",
+       "t": "About doubles"
+      },
+      {
+       "k": "C",
+       "t": "About quadruples"
+      },
+      {
+       "k": "D",
+       "t": "It halves: thicker parts hold heat better"
+      }
+     ]
+    }
+   ],
+   "exit": "Name the process you would use for a soda bottle, a garden hose and a car dashboard, with one reason each.",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: thicker wall, longer cycle?"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 1: injection molding, extrusion, blow molding, thermoforming"
+    ],
+    [
+     6,
+     "talk",
+     "Talk 2: additives; recycling codes; mechanical vs chemical recycling"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: why don't thermosets recycle?"
+    ],
+    [
+     11,
+     "active",
+     "Widget lab: mold a part"
+    ],
+    [
+     10,
+     "quiz",
+     "Quiz 9 (from HW9)"
+    ],
+    [
+     6,
+     "active",
+     "Real world: how much plastic is recycled?"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "polymer",
+   "deck": "slides/week12.pdf#page=24",
+   "quiz": {
+    "title": "Quiz 9",
+    "graded": true,
+    "covers": "Two problems like HW9 #1 (Mₙ, M_w and degree of polymerization from a distribution) and HW9 #2 (crystallinity from density), with new numbers. Closed book, calculator allowed, 10 minutes."
+   }
+  },
+  {
+   "id": "S37",
+   "week": 13,
+   "day": "Wed",
+   "date": "2027-04-21",
+   "title": "Ceramics I: structure, brittleness and Weibull statistics",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "Thirty identical alumina bend bars are broken. Which description fits best?",
+     "options": [
+      {
+       "k": "A",
+       "t": "All break within 1% of the same stress"
+      },
+      {
+       "k": "B",
+       "t": "They scatter widely, from about 250 to 450 MPa"
+      },
+      {
+       "k": "C",
+       "t": "Half do not break at all"
+      },
+      {
+       "k": "D",
+       "t": "The first ones tested are always the weakest"
+      }
+     ]
+    }
+   ],
+   "exit": "Why can’t a designer use the average strength of a ceramic as the allowable stress?",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: thirty alumina bars"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: ionic and covalent ceramics; crystal structures; glass"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: why are ceramics hard but brittle?"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 2: flaws and fracture; the Weibull distribution; size effect"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: bend tests and the Weibull plot"
+    ],
+    [
+     9,
+     "active",
+     "Pair problem: probability of failure"
+    ],
+    [
+     4,
+     "active",
+     "Real world: proof testing"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "weibull",
+   "deck": "slides/week13.pdf#page=2",
+   "quiz": null
+  },
+  {
+   "id": "S38",
+   "week": 13,
+   "day": "Fri",
+   "date": "2027-04-23",
+   "title": "Ceramics II: processing, glass and thermal shock",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "A pressed ceramic part has a green density of 55% and sinters to 98%. About how much does each dimension shrink?",
+     "options": [
+      {
+       "k": "A",
+       "t": "About 2%"
+      },
+      {
+       "k": "B",
+       "t": "About 17%"
+      },
+      {
+       "k": "C",
+       "t": "About 43%"
+      },
+      {
+       "k": "D",
+       "t": "None: sintering only removes pores"
+      }
+     ]
+    }
+   ],
+   "exit": "Tempered glass is stronger than ordinary glass. Explain why, using the word ‘compression’.",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: how much does it shrink?"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: powder processing, slip casting, sintering, shrinkage"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: why are bricks porous?"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 2: glass forming; tempering and ion exchange; thermal shock"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: size effect and design stress"
+    ],
+    [
+     9,
+     "active",
+     "Pair problem: shrinkage and thermal shock"
+    ],
+    [
+     4,
+     "active",
+     "Real world: chemically strengthened phone glass"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "weibull",
+   "deck": "slides/week13.pdf#page=13",
+   "quiz": null
+  },
+  {
+   "id": "S39",
+   "week": 13,
+   "day": "Mon",
+   "date": "2027-04-26",
+   "title": "Composites I: fibres, matrices and the rule of mixtures",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "Carbon fibres (230 GPa) make up 60% of an epoxy (3.5 GPa) composite. About how stiff is it across the fibres?",
+     "options": [
+      {
+       "k": "A",
+       "t": "About 140 GPa"
+      },
+      {
+       "k": "B",
+       "t": "About 70 GPa"
+      },
+      {
+       "k": "C",
+       "t": "About 9 GPa"
+      },
+      {
+       "k": "D",
+       "t": "About 230 GPa"
+      }
+     ]
+    }
+   ],
+   "exit": "Why is a unidirectional composite stiff along its fibres but almost as compliant as the matrix across them?",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: stiffness across the fibres"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: particle, fibre and structural composites; fibres and matrices"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: why fibres and not blocks?"
+    ],
+    [
+     6,
+     "talk",
+     "Talk 2: iso-strain and iso-stress; critical fibre length"
+    ],
+    [
+     11,
+     "active",
+     "Widget lab: rule of mixtures"
+    ],
+    [
+     10,
+     "quiz",
+     "Quiz 10 (from HW10 #1–2)"
+    ],
+    [
+     5,
+     "active",
+     "Real world: the Boeing 787"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "composite",
+   "deck": "slides/week13.pdf#page=25",
+   "quiz": {
+    "title": "Quiz 10",
+    "graded": true,
+    "covers": "Two problems like HW10 #1 (Weibull probability of failure and size effect) and HW10 #2 (sintering shrinkage), with new numbers. Closed book, calculator allowed, 10 minutes."
+   }
+  },
+  {
+   "id": "S40",
+   "week": 14,
+   "day": "Wed",
+   "date": "2027-04-28",
+   "title": "Composites II and materials selection",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "A carbon-fibre ply is loaded 15° away from its fibres. What fraction of its along-fibre stiffness does it keep?",
+     "options": [
+      {
+       "k": "A",
+       "t": "About 95%"
+      },
+      {
+       "k": "B",
+       "t": "About 75%"
+      },
+      {
+       "k": "C",
+       "t": "About 25%"
+      },
+      {
+       "k": "D",
+       "t": "About 6%"
+      }
+     ]
+    }
+   ],
+   "exit": "For a light, stiff panel, rank CFRP, aluminum and steel with the right index, and give one reason you might still choose aluminum.",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: 15° off-axis"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 1: off-axis stiffness; laminates; fibre bundles fail progressively"
+    ],
+    [
+     6,
+     "talk",
+     "Talk 2: selection by index revisited: E/ρ, E^½/ρ, E^⅓/ρ"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: why stack plies at 0, ±45 and 90°?"
+    ],
+    [
+     11,
+     "active",
+     "Widget lab: fibre angle and the bundle"
+    ],
+    [
+     10,
+     "quiz",
+     "Quiz 11 (from HW10 #3–4)"
+    ],
+    [
+     6,
+     "active",
+     "Real world: recycling wind-turbine blades"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "composite",
+   "deck": "slides/week14.pdf#page=2",
+   "quiz": {
+    "title": "Quiz 11",
+    "graded": true,
+    "covers": "Two problems like HW10 #3 (rule of mixtures) and HW10 #4 (choosing a material with a performance index), with new numbers. Closed book, calculator allowed, 10 minutes."
+   }
+  },
+  {
+   "id": "S41",
+   "week": 14,
+   "day": "Fri",
+   "date": "2027-04-30",
+   "title": "Studio D: materials selection challenge",
+   "items": [],
+   "exit": "Which constraint ruled out your team’s first-choice material?",
+   "plan": [
+    [
+     3,
+     "talk",
+     "Brief: three products, one per team"
+    ],
+    [
+     30,
+     "active",
+     "Select: requirements, index, simulation, decision"
+    ],
+    [
+     10,
+     "active",
+     "Oral checks at the tables"
+    ],
+    [
+     5,
+     "active",
+     "Teams post their material and the number that decided it"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ]
+   ],
+   "widget": "propchart",
+   "deck": "slides/week14.pdf#page=13",
+   "quiz": null
+  },
+  {
+   "id": "S42",
+   "week": 14,
+   "day": "Mon",
+   "date": "2027-05-03",
+   "title": "Wrap-up: materials, energy and the life cycle",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "Making aluminum from recycled scrap instead of from ore uses about how much of the energy?",
+     "options": [
+      {
+       "k": "A",
+       "t": "About 95%"
+      },
+      {
+       "k": "B",
+       "t": "About 50%"
+      },
+      {
+       "k": "C",
+       "t": "About 5%"
+      },
+      {
+       "k": "D",
+       "t": "The same: aluminum is aluminum"
+      }
+     ]
+    }
+   ],
+   "exit": "One thing from this course you will use in your next design project, and one question you still have.",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: recycled aluminum"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: embodied energy, carbon and recycling; the life cycle"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: when is the heavier material greener?"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 2: the course in one map: structure → processing → properties → performance"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: select with energy as well as stiffness"
+    ],
+    [
+     9,
+     "active",
+     "Final exam practice problem"
+    ],
+    [
+     4,
+     "active",
+     "Final report due; course feedback"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "propchart",
+   "deck": "slides/week14.pdf#page=17",
    "quiz": null
   }
  ],

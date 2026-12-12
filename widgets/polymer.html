@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polymers: chains, temperature, molding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precise bench instrument for an engineering-materials class: calm, exact, inviting to poke.
+   IDEA: a lab instrument panel: live picture of the physics, labelled knobs, big readouts.
+   PICTURE: the physics drawn large (diagram, chart or animation) that responds to every knob.
+   COLOUR and TYPE: course deck palette: navy ink, warm paper, blue signal, orange accent; Space Grotesk + Inter.
+   LAYOUT: title band, then picture beside controls and readouts, then guided tasks; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#F7F6F2,#0F1B2D);--panel:light-dark(#FFFFFF,#16263D);--ink:light-dark(#13233A,#E8EDF4);--mute:light-dark(#5D6878,#9FB0C6);--line:light-dark(#D9DEE6,#2A3D58);--blue:light-dark(#1F5FA8,#7FB0EE);--orange:light-dark(#B8621A,#F0A35A);--teal:light-dark(#2E8B7A,#6FD1BE);--warn:light-dark(#A8322A,#FF8A80);--soft:light-dark(#ECF1F8,#1C304C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px)}h2{font-size:22px}h3{font-size:17px}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.top{background:#13233A;color:#F2F1EC;padding-bottom:22px}
+.top .tag{font-size:14px;color:#BFD0E4;margin:0 0 8px}
+.top p.lead{max-width:70ch;margin:10px 0 0;color:#DCE5F0}
+.wrap{max-width:1240px;margin:0 auto}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig{position:relative;min-height:380px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:grid;gap:14px}
+.knob label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.knob output{font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+select,button,input[type=number]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}.presets button{font-size:14px;min-height:40px}
+.presets button[aria-pressed=true]{background:var(--blue);color:var(--panel);border-color:var(--blue)}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.read{background:var(--soft);border-radius:10px;padding:10px 12px}
+.read b{display:block;font:700 clamp(22px,3vw,28px)/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+.read.big{grid-column:1/-1}.read.big b{font-size:clamp(28px,4vw,38px)}
+.verdict{border-radius:10px;padding:12px 14px;font-weight:600}
+.ok{background:light-dark(#E3F2EE,#173A36);color:var(--teal)}.bad{background:light-dark(#F8E3E1,#3D1F1E);color:var(--warn)}.mid{background:light-dark(#FBEBDC,#3A2A18);color:var(--orange)}
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tasks .card p{margin:8px 0 0}.tasks ol{margin:8px 0 0;padding-left:20px}
+.step{font-size:13px;font-weight:700;color:var(--orange);text-transform:none}
+.note{font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+footer{font-size:14px;color:var(--mute)}
+svg text{font-family:Inter,sans-serif}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.tasks{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+
+<style>.svgbox svg{width:100%;height:auto;display:block}.run{display:flex;gap:8px;flex-wrap:wrap}</style></head><body>
+<header class="band top"><div class="wrap"><p class="tag">ENGR 220 Engineering Materials · Live simulation · S34–S36</p><h1>Polymers: chains, temperature and molding</h1><p class="lead">Three views of the same plastics. Grow chains and see why a polymer has a distribution of molecular weights, not one. Heat a polymer and watch its stiffness fall a thousandfold at the glass transition. Then mold a part and find out why wall thickness sets the cycle time.</p></div></header>
+<main class="band"><div class="wrap main">
+<div class="card"><div class="presets" id="tabs"><button type="button" data-t="chain">Chains</button><button type="button" data-t="temp">Temperature</button><button type="button" data-t="mold">Molding</button></div><h2 id="ttl"></h2><canvas id="cv" width="900" height="330" style="width:100%;border-radius:10px;border:1px solid var(--line)"></canvas><div id="plot" class="svgbox" style="margin-top:8px"></div></div>
+<div class="ctrl"><div class="card ctrl" id="ctl"></div><div class="card"><h2>Readings</h2><div class="reads" id="reads"></div><p class="note" id="msg" style="margin:10px 0 0"></p></div></div></div></main>
+<section class="band" style="padding-top:0"><div class="wrap tasks">
+<div class="card"><p class="step">Predict</p><h3>Guess first</h3><p>Polyethylene with an average of 3600 mers per chain: is every chain about 3600 long? A PET bottle at 90 °C: still stiff? A part twice as thick: twice the cooling time, or more?</p></div>
+<div class="card"><p class="step">Explore</p><h3>Find out</h3><ol><li>Chains: raise the extent of reaction p from 0.99 to 0.999. Read M<sub>n</sub>, M<sub>w</sub> and the dispersity.</li><li>Temperature: PS, PET and crosslinked rubber at 25 °C and at 120 °C.</li><li>Molding: polypropylene at 2 mm and 4 mm walls.</li></ol></div>
+<div class="card"><p class="step">Explain</p><h3>One sentence each</h3><p>Why do long chains make a polymer tough? Why does crystallinity keep a polymer stiff above T<sub>g</sub>? Why does cooling time go as thickness squared?</p></div>
+</div></section>
+<footer class="band"><div class="wrap">Chains: step-growth (Flory) most-probable distribution, number fraction of x-mers (1 − p)p<sup>x−1</sup>, so DP<sub>n</sub> = 1/(1 − p), M<sub>w</sub>/M<sub>n</sub> = 1 + p; 400 chains sampled; drawn chains are 2D freely jointed random walks (r<sub>rms</sub> = l√N). Temperature: a teaching model of log modulus against temperature: glassy about 3 GPa, a drop around T<sub>g</sub> over about ±10 °C, a rubbery plateau raised by crystallinity and crosslinking, flow above T<sub>m</sub> unless crosslinked; T<sub>g</sub> and T<sub>m</sub> from Callister's tables. Molding: one-term solution for a plate cooled from both faces, t = (h²/π²α) ln[(8/π²)(T<sub>melt</sub> − T<sub>mold</sub>)/(T<sub>eject</sub> − T<sub>mold</sub>)], α = thermal diffusivity, h = wall thickness.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color||'#888';};
+const C=()=>({ink:css('--ink'),mute:css('--mute'),line:css('--line'),blue:css('--blue'),org:css('--orange'),teal:css('--teal'),warn:css('--warn'),soft:css('--soft'),panel:css('--panel')});
+const fmt=(v,d=0)=>Number.isFinite(v)?v.toFixed(d):'…';
+const reads=(id,R)=>{$(id).innerHTML=R.map(r=>`<div class="read${r[2]?' big':''}"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');};
+function axes(o){ // o: {W,H,ml,mr,mt,mb,xmin,xmax,ymin,ymax,xlog,ylog,xl,yl,xt,yt,xf,yf}
+  const c=C(); const lx=v=>o.xlog?Math.log10(v):v, ly=v=>o.ylog?Math.log10(v):v;
+  const X=v=>o.ml+(lx(v)-lx(o.xmin))/(lx(o.xmax)-lx(o.xmin))*(o.W-o.ml-o.mr), Y=v=>o.H-o.mb-(ly(v)-ly(o.ymin))/(ly(o.ymax)-ly(o.ymin))*(o.H-o.mt-o.mb);
+  let s=`<svg viewBox="0 0 ${o.W} ${o.H}" role="img" aria-label="${o.aria||'chart'}">`;
+  for(const v of o.yt){s+=`<line x1="${o.ml}" x2="${o.W-o.mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c.line}"/><text x="${o.ml-6}" y="${Y(v)+6}" font-size="17" fill="${c.mute}" text-anchor="end">${(o.yf||String)(v)}</text>`;}
+  for(const v of o.xt){s+=`<text x="${X(v)}" y="${o.H-o.mb+24}" font-size="17" fill="${c.mute}" text-anchor="middle">${(o.xf||String)(v)}</text>`;}
+  s+=`<text x="${(o.ml+o.W-o.mr)/2}" y="${o.H-8}" font-size="18" fill="${c.ink}" text-anchor="middle">${o.xl}</text><text transform="translate(18 ${(o.H-o.mb+o.mt)/2}) rotate(-90)" font-size="18" fill="${c.ink}" text-anchor="middle">${o.yl}</text>`;
+  return {s,X,Y,c}; }
+const sup=n=>String(n).split('').map(ch=>'⁰¹²³⁴⁵⁶⁷⁸⁹⁻'['0123456789-'.indexOf(ch)]).join('');
+const pow10=v=>'10'+sup(Math.round(Math.log10(v)));
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function ticks(a,b){const r=b-a,st=Math.pow(10,Math.floor(Math.log10(r/4)));const m=[1,2,5,10].find(k=>r/(k*st)<=6)*st;const t=[];for(let v=Math.ceil(a/m)*m;v<=b+1e-9;v+=m)t.push(+v.toFixed(6));return t;}
+let tab='chain',seed=3,T=25,anim=0;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+const MER={PE:{m:28.05,n:'Polyethylene (C₂H₄)'},PVC:{m:62.50,n:'PVC (C₂H₃Cl)'},PS:{m:104.15,n:'Polystyrene (C₈H₈)'},PET:{m:192.2,n:'PET repeat unit'}};
+const POL={PS:{Tg:100,Tm:null,xc:0,cl:0,n:'Polystyrene (amorphous)'},PET:{Tg:75,Tm:255,xc:0.3,cl:0,n:'PET (30% crystalline)'},HDPE:{Tg:-110,Tm:137,xc:0.7,cl:0,n:'HDPE (70% crystalline)'},PVC:{Tg:87,Tm:null,xc:0.05,cl:0,n:'Rigid PVC'},rubber:{Tg:-70,Tm:null,xc:0,cl:1,n:'Natural rubber, vulcanized'},epoxy:{Tg:150,Tm:null,xc:0,cl:3,n:'Epoxy (thermoset)'}};
+const MOLD={PP:{a:0.08,Tm:230,Tmo:40,Te:100,n:'Polypropylene'},ABS:{a:0.11,Tm:240,Tmo:60,Te:95,n:'ABS'},PC:{a:0.13,Tm:300,Tmo:90,Te:130,n:'Polycarbonate'},PA:{a:0.10,Tm:280,Tmo:80,Te:150,n:'Nylon 6,6'}};
+let mer='PE',pol='PET',mold='PP';
+function logE(P,T){const g=9.5,r=6+3.6*Math.sqrt(P.xc)+0.5*Math.min(P.cl,3);let v=r+(g-r)/(1+Math.exp((T-P.Tg)/5));if(P.Tm!==null&&P.cl===0){v=v-(v-4)/(1+Math.exp(-(T-P.Tm)/4));}else if(P.Tm===null&&P.cl===0){v=v-(v-4.5)/(1+Math.exp(-(T-P.Tg-60)/12));}return v;}
+function moldT(M,h){return h*h*1e-6/(Math.PI*Math.PI*M.a*1e-6)*Math.log(8/(Math.PI*Math.PI)*(M.Tm-M.Tmo)/(M.Te-M.Tmo));}
+function ctl(){const c=$('ctl');if(tab==='chain')c.innerHTML=`<h2>Polymerize</h2><div class="presets" id="pm">${Object.keys(MER).map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}</div><div class="knob"><label for="p">Extent of reaction p <output id="po"></output></label><input id="p" type="range" min="0.95" max="0.9995" step="0.0005" value="0.9990"></div><div class="run"><button type="button" id="re">Polymerize again</button></div>`;
+ else if(tab==='temp')c.innerHTML=`<h2>Heat a polymer</h2><div class="presets" id="pp">${Object.keys(POL).map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}</div><div class="knob"><label for="t">Temperature <output id="to"></output></label><input id="t" type="range" min="-150" max="300" step="1" value="25"></div><div class="run"><button type="button" id="heat">Heat slowly</button></div>`;
+ else c.innerHTML=`<h2>Mold a part</h2><div class="presets" id="mp">${Object.keys(MOLD).map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}</div><div class="knob"><label for="h">Wall thickness <output id="ho"></output></label><input id="h" type="range" min="0.5" max="8" step="0.1" value="2"></div><div class="run"><button type="button" id="inj">Inject</button></div>`;
+ const bind=(id,set)=>document.querySelectorAll(`#${id} button`).forEach(b=>{b.setAttribute('aria-pressed',b.dataset.k===({pm:mer,pp:pol,mp:mold})[id]);b.onclick=()=>{set(b.dataset.k);ctl();if(tab==='chain')grow();};});
+ if(tab==='chain'){bind('pm',k=>mer=k);$('p').oninput=()=>{grow();};$('re').onclick=()=>{seed=Math.floor(Math.random()*1e6)+1;grow();};}
+ if(tab==='temp'){bind('pp',k=>pol=k);$('t').value=T;$('t').oninput=()=>{T=+$('t').value;};$('heat').onclick=()=>{anim=anim?0:1;};}
+ if(tab==='mold'){bind('mp',k=>mold=k);$('inj').onclick=()=>{anim=performance.now();};}}
+let chains=[],walks=[];
+function grow(){const p=+$('p').value;seed=seed||3;chains=[];for(let i=0;i<400;i++){const u=rnd();chains.push(Math.max(1,Math.ceil(Math.log(1-u)/Math.log(p))));}
+ walks=[];for(let k=0;k<4;k++){const N=Math.min(chains[k],3000);let x=0,y=0,pts=[[0,0]];for(let i=0;i<N;i++){const a=rnd()*2*Math.PI;x+=Math.cos(a);y+=Math.sin(a);pts.push([x,y]);}walks.push({N:chains[k],pts});}}
+function draw(){const c=C(),cv=$('cv'),g=cv.getContext('2d');g.clearRect(0,0,900,330);
+ if(tab==='chain'){$('ttl').textContent='Chains and their length distribution';const p=+$('p').value;$('po').textContent=p.toFixed(4);const m0=MER[mer].m;
+  const cols=['#1f5fa8','#d9822b','#2e8b7a','#8a8f98'];walks.forEach((w,k)=>{const cx=112+225*k,cy=165;let mx=1;for(const q of w.pts)mx=Math.max(mx,Math.abs(q[0]),Math.abs(q[1]));const s=95/mx;g.strokeStyle=cols[k];g.lineWidth=1.2;g.beginPath();w.pts.forEach((q,i)=>{const X=cx+q[0]*s,Y=cy+q[1]*s;i?g.lineTo(X,Y):g.moveTo(X,Y);});g.stroke();g.fillStyle=c.ink;g.font='15px Inter';g.fillText(`${w.N} mers`+(w.N>3000?' (first 3000 drawn)':''),cx-90,310);});
+  const n=chains.length,Mn=chains.reduce((a,b)=>a+b,0)/n*m0,Mw=chains.reduce((a,b)=>a+b*b,0)/chains.reduce((a,b)=>a+b,0)*m0;
+  const xmax=Math.max(...chains);const nb=30,bw=xmax/nb,h=new Array(nb).fill(0);chains.forEach(x=>h[Math.min(nb-1,Math.floor(x/bw))]++);
+  const o={W:900,H:260,ml:70,mr:20,mt:10,mb:50,xmin:0,xmax:xmax*m0/1000,ymin:0,ymax:Math.max(...h)*1.1,xl:'Molecular weight (kg/mol)',yl:'Chains'};o.xt=ticks(0,o.xmax);o.yt=ticks(0,o.ymax);const A=axes(o);let s=A.s;h.forEach((v,i)=>{s+=`<rect x="${A.X(i*bw*m0/1000)}" y="${A.Y(v)}" width="${A.X((i+1)*bw*m0/1000)-A.X(i*bw*m0/1000)-1}" height="${A.Y(0)-A.Y(v)}" fill="${c.blue}" opacity="0.8"/>`;});
+  s+=`<line x1="${A.X(Mn/1000)}" x2="${A.X(Mn/1000)}" y1="${A.Y(0)}" y2="${A.Y(o.ymax)}" stroke="${c.org}" stroke-width="3"/><text x="${A.X(Mn/1000)+6}" y="${A.Y(o.ymax*0.9)}" font-size="16" fill="${c.org}">Mₙ</text><line x1="${A.X(Mw/1000)}" x2="${A.X(Mw/1000)}" y1="${A.Y(0)}" y2="${A.Y(o.ymax)}" stroke="${c.ink}" stroke-width="2" stroke-dasharray="6 4"/><text x="${A.X(Mw/1000)+6}" y="${A.Y(o.ymax*0.75)}" font-size="16" fill="${c.ink}">M_w</text>`;$('plot').innerHTML=s+'</svg>';
+  reads('reads',[[(Mn/1000).toFixed(1)+' kg/mol','Mₙ (sample of 400)'],[(Mw/1000).toFixed(1)+' kg/mol','M_w (sample)'],[(Mw/Mn).toFixed(2),'Dispersity M_w/Mₙ (theory '+(1+p).toFixed(3)+')'],[(1/(1-p)).toFixed(0),'DPₙ theory = 1/(1 − p)'],[(m0/(1-p)/1000).toFixed(1)+' kg/mol','Mₙ theory = m/(1 − p)']]);
+  $('msg').innerHTML=`${MER[mer].n}, mer mass ${m0} g/mol. A chain of N mers wanders: r<sub>rms</sub> = l√N, far shorter than its contour length Nl.`;}
+ else if(tab==='temp'){const P=POL[pol];$('ttl').textContent=P.n+': stiffness against temperature';if(anim){T=Math.min(300,T+0.4);if(T>=300)anim=0;$('t').value=T;}$('to').textContent=T.toFixed(0)+' °C';
+  // canvas: chains wiggle more with T
+  const mob=1/(1+Math.exp(-(T-P.Tg)/8));seed=11;g.fillStyle='#F3F6FA';g.fillRect(0,0,900,330);for(let k=0;k<26;k++){let x=rnd()*900,y=rnd()*330,a=rnd()*6.28;g.strokeStyle=k<26*P.xc?'#2e8b7a':'#1f5fa8';g.lineWidth=2;g.beginPath();g.moveTo(x,y);const cry=k<26*P.xc&&!(P.Tm!==null&&T>P.Tm);for(let i=0;i<60;i++){if(cry){a=0;}else a+=(rnd()-0.5)*1.2+(Math.random()-0.5)*0.9*mob;x+=Math.cos(a)*6;y+=Math.sin(a)*6;g.lineTo(x,y);}g.stroke();}
+  if(P.cl>0){g.fillStyle='#d9822b';for(let k=0;k<20*P.cl;k++){g.beginPath();g.arc(rnd()*900,rnd()*330,4,0,6.3);g.fill();}}
+  g.fillStyle='rgba(19,35,58,.85)';g.fillRect(0,300,900,30);g.fillStyle='#fff';g.font='16px Inter';g.fillText(`${T<P.Tg?'Glassy: chain segments frozen':P.Tm!==null&&T>P.Tm?'Melt: chains slide past each other':P.cl>0?'Rubbery: crosslinks (orange) stop flow':'Above Tg: amorphous segments move'+(P.xc>0?'; crystals (teal) hold it together':'')}`,10,321);
+  const o={W:900,H:260,ml:80,mr:20,mt:10,mb:50,xmin:-150,xmax:300,ymin:4,ymax:10,xl:'Temperature (°C)',yl:'Modulus (Pa, log)',xt:[-150,-50,50,150,250],yt:[4,5,6,7,8,9,10],yf:v=>'10'+sup(v)};const A=axes(o);let s=A.s;
+  for(const [k,Q] of Object.entries(POL)){if(k===pol)continue;const pts=[];for(let t=-150;t<=300;t+=3)pts.push(A.X(t)+','+A.Y(logE(Q,t)));s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${c.mute}" stroke-width="1.5" opacity="0.5"/>`;}
+  const pts=[];for(let t=-150;t<=300;t+=2)pts.push(A.X(t)+','+A.Y(logE(P,t)));s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${c.blue}" stroke-width="3.5"/><circle cx="${A.X(T)}" cy="${A.Y(logE(P,T))}" r="8" fill="${c.org}"/><line x1="${A.X(P.Tg)}" x2="${A.X(P.Tg)}" y1="${A.Y(4)}" y2="${A.Y(10)}" stroke="${c.mute}" stroke-dasharray="4 4"/><text x="${A.X(P.Tg)+4}" y="${A.Y(9.8)}" font-size="15" fill="${c.mute}">T_g</text>`+(P.Tm!==null?`<line x1="${A.X(P.Tm)}" x2="${A.X(P.Tm)}" y1="${A.Y(4)}" y2="${A.Y(10)}" stroke="${c.mute}" stroke-dasharray="4 4"/><text x="${A.X(P.Tm)+4}" y="${A.Y(9.8)}" font-size="15" fill="${c.mute}">T_m</text>`:'');$('plot').innerHTML=s+'</svg>';
+  const E=Math.pow(10,logE(P,T));reads('reads',[[E>=1e9?(E/1e9).toFixed(2)+' GPa':(E/1e6).toFixed(1)+' MPa','Modulus at '+T.toFixed(0)+' °C'],[P.Tg+' °C','Glass transition T_g'],[P.Tm===null?'—':P.Tm+' °C','Melting T_m'],[P.cl>0?'Thermoset/elastomer':'Thermoplastic','Type']]);
+  $('msg').innerHTML='Faint lines: the other polymers. The modulus falls about a thousandfold through T<sub>g</sub>.';}
+ else{const M=MOLD[mold],h=+$('h').value;$('ho').textContent=h.toFixed(1)+' mm';$('ttl').textContent=M.n+': cooling a molded wall';const tc=moldT(M,h);const el=anim?(performance.now()-anim)/1000*tc/4:0;const t=Math.min(tc*1.3,el);
+  // profile: one-term series
+  const prof=x=>M.Tmo+(M.Tm-M.Tmo)*(t<=0?1:Math.min(1,4/Math.PI*Math.cos(Math.PI*x/h)*Math.exp(-M.a*1e-6*Math.PI*Math.PI*t/(h*h*1e-6))));
+  const W=600,x0=150;for(let i=0;i<W;i++){const x=(i/W-0.5)*h;const T2=t<=0?M.Tm:prof(x);const u=(T2-M.Tmo)/(M.Tm-M.Tmo);g.fillStyle=`rgb(${Math.round(60+195*u)},${Math.round(90+80*u*(1-u)*4*0.5)},${Math.round(200-170*u)})`;g.fillRect(x0+i,60,1,200);}
+  g.fillStyle='#8a8f98';g.fillRect(x0-40,40,40,240);g.fillRect(x0+W,40,40,240);g.fillStyle=c.ink;g.font='16px Inter';g.fillText('mold',x0-42,300);g.fillText('mold',x0+W,300);g.fillText(`t = ${t.toFixed(1)} s   centre ${(t<=0?M.Tm:prof(0)).toFixed(0)} °C (eject at ${M.Te} °C)`,x0,30);
+  const o={W:900,H:260,ml:70,mr:20,mt:10,mb:50,xmin:0,xmax:8,ymin:0,ymax:Math.max(30,moldT(M,8)*1.05),xl:'Wall thickness (mm)',yl:'Cooling time (s)'};o.xt=[0,2,4,6,8];o.yt=ticks(0,o.ymax);const A=axes(o);let s=A.s;const pts=[];for(let hh=0.5;hh<=8;hh+=0.1)pts.push(A.X(hh)+','+A.Y(moldT(M,hh)));s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${c.blue}" stroke-width="3.5"/><circle cx="${A.X(h)}" cy="${A.Y(tc)}" r="8" fill="${c.org}"/>`;$('plot').innerHTML=s+'</svg>';
+  reads('reads',[[tc.toFixed(1)+' s','Cooling time to eject'],[(moldT(M,2*h)/tc).toFixed(1)+'×','Time for twice the wall'],[M.a.toFixed(2)+' mm²/s','Thermal diffusivity'],[`${M.Tm} / ${M.Tmo} / ${M.Te} °C`,'Melt / mold / eject']]);$('msg').innerHTML='Cooling time ∝ h²: doubling the wall quadruples it. Designers keep walls thin and even.';}
+ requestAnimationFrame(draw);}
+function setTab(t){tab=t;anim=0;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));ctl();if(t==='chain')grow();}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+const q=new URLSearchParams(location.search);if(q.get('pol')&&POL[q.get('pol')])pol=q.get('pol');if(q.get('T'))T=+q.get('T');if(q.get('mold')&&MOLD[q.get('mold')])mold=q.get('mold');setTab(['chain','temp','mold'].includes(q.get('tab'))?q.get('tab'):'chain');if(q.get('h'))$('h').value=q.get('h');if(q.get('p')){$('p').value=q.get('p');grow();}
+window.labState=()=>({tab,mer,pol,mold,T});window.moldT=(k,h)=>moldT(MOLD[k],h);window.E=(k,t)=>Math.pow(10,logE(POL[k],t));draw();
+
+}
+</script></body></html>

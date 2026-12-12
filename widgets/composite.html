@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fibre composites</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precise bench instrument for an engineering-materials class: calm, exact, inviting to poke.
+   IDEA: a lab instrument panel: live picture of the physics, labelled knobs, big readouts.
+   PICTURE: the physics drawn large (diagram, chart or animation) that responds to every knob.
+   COLOUR and TYPE: course deck palette: navy ink, warm paper, blue signal, orange accent; Space Grotesk + Inter.
+   LAYOUT: title band, then picture beside controls and readouts, then guided tasks; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#F7F6F2,#0F1B2D);--panel:light-dark(#FFFFFF,#16263D);--ink:light-dark(#13233A,#E8EDF4);--mute:light-dark(#5D6878,#9FB0C6);--line:light-dark(#D9DEE6,#2A3D58);--blue:light-dark(#1F5FA8,#7FB0EE);--orange:light-dark(#B8621A,#F0A35A);--teal:light-dark(#2E8B7A,#6FD1BE);--warn:light-dark(#A8322A,#FF8A80);--soft:light-dark(#ECF1F8,#1C304C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px)}h2{font-size:22px}h3{font-size:17px}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.top{background:#13233A;color:#F2F1EC;padding-bottom:22px}
+.top .tag{font-size:14px;color:#BFD0E4;margin:0 0 8px}
+.top p.lead{max-width:70ch;margin:10px 0 0;color:#DCE5F0}
+.wrap{max-width:1240px;margin:0 auto}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig{position:relative;min-height:380px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:grid;gap:14px}
+.knob label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.knob output{font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+select,button,input[type=number]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}.presets button{font-size:14px;min-height:40px}
+.presets button[aria-pressed=true]{background:var(--blue);color:var(--panel);border-color:var(--blue)}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.read{background:var(--soft);border-radius:10px;padding:10px 12px}
+.read b{display:block;font:700 clamp(22px,3vw,28px)/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+.read.big{grid-column:1/-1}.read.big b{font-size:clamp(28px,4vw,38px)}
+.verdict{border-radius:10px;padding:12px 14px;font-weight:600}
+.ok{background:light-dark(#E3F2EE,#173A36);color:var(--teal)}.bad{background:light-dark(#F8E3E1,#3D1F1E);color:var(--warn)}.mid{background:light-dark(#FBEBDC,#3A2A18);color:var(--orange)}
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tasks .card p{margin:8px 0 0}.tasks ol{margin:8px 0 0;padding-left:20px}
+.step{font-size:13px;font-weight:700;color:var(--orange);text-transform:none}
+.note{font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+footer{font-size:14px;color:var(--mute)}
+svg text{font-family:Inter,sans-serif}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.tasks{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+
+<style>.svgbox svg{width:100%;height:auto;display:block}.run{display:flex;gap:8px;flex-wrap:wrap}</style></head><body>
+<header class="band top"><div class="wrap"><p class="tag">ENGR 220 Engineering Materials · Live simulation · S39–S40</p><h1>Fibre composites: mixing, direction and failure</h1><p class="lead">Stiff fibres in a soft matrix. Change the fibre fraction and see why the composite is stiff along the fibres and weak across them. Turn the load away from the fibres and watch the stiffness collapse. Then pull a bundle of fibres whose strengths scatter, and see how load passes from broken fibres to their neighbours.</p></div></header>
+<main class="band"><div class="wrap main">
+<div class="card"><div class="presets" id="tabs"><button type="button" data-t="rom">Rule of mixtures</button><button type="button" data-t="ang">Fibre angle</button><button type="button" data-t="bun">Pull a bundle</button></div><h2 id="ttl"></h2><canvas id="cv" width="900" height="250" style="width:100%;border-radius:10px;border:1px solid var(--line)"></canvas><div id="plot" class="svgbox" style="margin-top:8px"></div></div>
+<div class="ctrl"><div class="card ctrl"><h2>Composite</h2><div class="presets" id="sys"></div>
+<div class="knob"><label for="vf">Fibre volume fraction V<sub>f</sub> <output id="vfo"></output></label><input id="vf" type="range" min="0" max="0.7" step="0.01" value="0.6"></div>
+<div class="knob"><label for="th">Load angle from fibres θ <output id="tho"></output></label><input id="th" type="range" min="0" max="90" step="1" value="0"></div>
+<div class="run"><button type="button" id="pull">Pull the bundle</button></div></div>
+<div class="card"><h2>Readings</h2><div class="reads" id="reads"></div><p class="note" id="msg" style="margin:10px 0 0"></p></div></div></div></main>
+<section class="band" style="padding-top:0"><div class="wrap tasks">
+<div class="card"><p class="step">Predict</p><h3>Guess first</h3><p>Carbon fibre (230 GPa) in epoxy (3.5 GPa) at 60% fibre: how stiff along the fibres? Across them? At 15° off-axis, does it keep most of its stiffness?</p></div>
+<div class="card"><p class="step">Explore</p><h3>Find out</h3><ol><li>Rule of mixtures: read E₁ and E₂ at V<sub>f</sub> = 0.6 for carbon, glass and aramid.</li><li>Fibre angle: E at 0°, 15°, 45° and 90°.</li><li>Pull a bundle: compare the bundle's peak stress with the mean fibre strength.</li></ol></div>
+<div class="card"><p class="step">Explain</p><h3>One sentence each</h3><p>Why is E₂ controlled by the matrix? Why do laminates stack plies at 0°, ±45° and 90°?</p></div>
+</div></section>
+<footer class="band"><div class="wrap">Rule of mixtures: E₁ = V<sub>f</sub>E<sub>f</sub> + (1 − V<sub>f</sub>)E<sub>m</sub> (iso-strain); E₂ = [V<sub>f</sub>/E<sub>f</sub> + (1 − V<sub>f</sub>)/E<sub>m</sub>]<sup>−1</sup> (iso-stress, a lower bound); G₁₂ by the same inverse rule with G = E/2(1 + ν); ν₁₂ by the linear rule; density by the linear rule. Fibre properties (E, ρ): carbon (high-strength) 230 GPa, 1.80 g/cm³; E-glass 72.5 GPa, 2.58; aramid 131 GPa, 1.44; epoxy 3.5 GPa, 1.20 (fibre E for carbon is the transverse-isotropic axial value). Off-axis: 1/E<sub>θ</sub> = cos⁴θ/E₁ + (1/G₁₂ − 2ν₁₂/E₁)sin²θcos²θ + sin⁴θ/E₂. Bundle: 80 fibres with Weibull strengths (m = 5), equal load sharing, strain-controlled; matrix carries none of the load.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color||'#888';};
+const C=()=>({ink:css('--ink'),mute:css('--mute'),line:css('--line'),blue:css('--blue'),org:css('--orange'),teal:css('--teal'),warn:css('--warn'),soft:css('--soft'),panel:css('--panel')});
+const fmt=(v,d=0)=>Number.isFinite(v)?v.toFixed(d):'…';
+const reads=(id,R)=>{$(id).innerHTML=R.map(r=>`<div class="read${r[2]?' big':''}"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');};
+function axes(o){ // o: {W,H,ml,mr,mt,mb,xmin,xmax,ymin,ymax,xlog,ylog,xl,yl,xt,yt,xf,yf}
+  const c=C(); const lx=v=>o.xlog?Math.log10(v):v, ly=v=>o.ylog?Math.log10(v):v;
+  const X=v=>o.ml+(lx(v)-lx(o.xmin))/(lx(o.xmax)-lx(o.xmin))*(o.W-o.ml-o.mr), Y=v=>o.H-o.mb-(ly(v)-ly(o.ymin))/(ly(o.ymax)-ly(o.ymin))*(o.H-o.mt-o.mb);
+  let s=`<svg viewBox="0 0 ${o.W} ${o.H}" role="img" aria-label="${o.aria||'chart'}">`;
+  for(const v of o.yt){s+=`<line x1="${o.ml}" x2="${o.W-o.mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c.line}"/><text x="${o.ml-6}" y="${Y(v)+6}" font-size="17" fill="${c.mute}" text-anchor="end">${(o.yf||String)(v)}</text>`;}
+  for(const v of o.xt){s+=`<text x="${X(v)}" y="${o.H-o.mb+24}" font-size="17" fill="${c.mute}" text-anchor="middle">${(o.xf||String)(v)}</text>`;}
+  s+=`<text x="${(o.ml+o.W-o.mr)/2}" y="${o.H-8}" font-size="18" fill="${c.ink}" text-anchor="middle">${o.xl}</text><text transform="translate(18 ${(o.H-o.mb+o.mt)/2}) rotate(-90)" font-size="18" fill="${c.ink}" text-anchor="middle">${o.yl}</text>`;
+  return {s,X,Y,c}; }
+const sup=n=>String(n).split('').map(ch=>'⁰¹²³⁴⁵⁶⁷⁸⁹⁻'['0123456789-'.indexOf(ch)]).join('');
+const pow10=v=>'10'+sup(Math.round(Math.log10(v)));
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const F={carbon:{n:'Carbon/epoxy',E:230,rho:1.80,nu:0.2,s:3500},glass:{n:'E-glass/epoxy',E:72.5,rho:2.58,nu:0.22,s:3450},aramid:{n:'Aramid/epoxy',E:131,rho:1.44,nu:0.35,s:3600}};const Mx={E:3.5,rho:1.2,nu:0.35};
+let tab='rom',sys='carbon',seed=5,B=null;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+function props(f,vf){const Ef=f.E,Em=Mx.E,Gf=Ef/(2*(1+f.nu)),Gm=Em/(2*(1+Mx.nu));const E1=vf*Ef+(1-vf)*Em,E2=1/(vf/Ef+(1-vf)/Em),G12=1/(vf/Gf+(1-vf)/Gm),nu12=vf*f.nu+(1-vf)*Mx.nu,rho=vf*f.rho+(1-vf)*Mx.rho;return {E1,E2,G12,nu12,rho};}
+function Eth(P,t){const c=Math.cos(t*Math.PI/180),s=Math.sin(t*Math.PI/180);return 1/(c**4/P.E1+(1/P.G12-2*P.nu12/P.E1)*s*s*c*c+s**4/P.E2);}
+function bundle(){seed=5;for(let i=0;i<10;i++)rnd();const f=F[sys],m=5,n=80;const st=[];for(let i=0;i<n;i++){st.push(f.s*Math.pow(-Math.log(1-rnd()),1/m));}const eps=[];const strains=st.map(s=>s/(f.E*1000));const emax=Math.max(...strains)*1.05;const curve=[];for(let k=0;k<=200;k++){const e=emax*k/200;const intact=strains.filter(x=>x>e).length;curve.push([e*100,f.E*1000*e*intact/n]);}return {st,strains,curve,t0:performance.now(),emax};}
+function draw(){const c=C(),f=F[sys],vf=+$('vf').value,th=+$('th').value,P=props(f,vf);$('vfo').textContent=vf.toFixed(2);$('tho').textContent=th+'°';
+ const cv=$('cv'),g=cv.getContext('2d');g.clearRect(0,0,900,250);
+ if(tab!=='bun'){// draw a lamina with fibres at angle
+  g.save();g.translate(450,125);g.fillStyle='#F2E6C9';g.fillRect(-300,-90,600,180);g.beginPath();g.rect(-300,-90,600,180);g.clip();g.rotate(-th*Math.PI/180);const nf=Math.round(vf*60);g.strokeStyle=sys==='glass'?'#9fb3c8':sys==='aramid'?'#d9b13b':'#2b2f36';g.lineWidth=4;for(let i=0;i<nf;i++){const y=-350+700*(i+0.5)/Math.max(1,nf);g.beginPath();g.moveTo(-500,y);g.lineTo(500,y);g.stroke();}g.restore();
+  g.fillStyle=c.org;g.beginPath();g.moveTo(130,125);g.lineTo(150,113);g.lineTo(150,137);g.fill();g.beginPath();g.moveTo(770,125);g.lineTo(750,113);g.lineTo(750,137);g.fill();g.fillRect(40,121,100,8);g.fillRect(760,121,100,8);g.fillStyle=c.ink;g.font='15px Inter';g.fillText(`load along x · fibres at ${th}° · Vf ${vf.toFixed(2)}`,150,20);}
+ if(tab==='rom'){$('ttl').textContent=f.n+': stiffness against fibre fraction';const o={W:900,H:270,ml:70,mr:20,mt:10,mb:50,xmin:0,xmax:0.7,ymin:0,ymax:Math.ceil(f.E*0.75/20)*20,xl:'Fibre volume fraction',yl:'Modulus (GPa)',xt:[0,0.2,0.4,0.6],yt:[0,Math.ceil(f.E*0.75/20)*10,Math.ceil(f.E*0.75/20)*20]};const A=axes(o);let s=A.s;const p1=[],p2=[];for(let v=0;v<=0.7;v+=0.01){const Q=props(f,v);p1.push(A.X(v)+','+A.Y(Q.E1));p2.push(A.X(v)+','+A.Y(Q.E2));}
+  s+=`<polyline points="${p1.join(' ')}" fill="none" stroke="${c.blue}" stroke-width="3.5"/><polyline points="${p2.join(' ')}" fill="none" stroke="${c.org}" stroke-width="3.5" stroke-dasharray="8 5"/><circle cx="${A.X(vf)}" cy="${A.Y(P.E1)}" r="7" fill="${c.blue}"/><circle cx="${A.X(vf)}" cy="${A.Y(P.E2)}" r="7" fill="${c.org}"/><text x="${A.X(0.45)}" y="${A.Y(props(f,0.45).E1)-12}" font-size="16" fill="${c.blue}">E₁ along fibres (iso-strain)</text><text x="${A.X(0.42)}" y="${A.Y(props(f,0.42).E2)-12}" font-size="16" fill="${c.org}">E₂ across (iso-stress)</text>`;$('plot').innerHTML=s+'</svg>';}
+ else if(tab==='ang'){$('ttl').textContent=f.n+': stiffness against load angle';const o={W:900,H:270,ml:70,mr:20,mt:10,mb:50,xmin:0,xmax:90,ymin:0,ymax:Math.ceil(P.E1/20)*20+1,xl:'Angle between load and fibres (°)',yl:'E_θ (GPa)',xt:[0,15,30,45,60,75,90],yt:[0,Math.ceil(P.E1/20)*10,Math.ceil(P.E1/20)*20]};const A=axes(o);let s=A.s;const pts=[];for(let t=0;t<=90;t+=1)pts.push(A.X(t)+','+A.Y(Eth(P,t)));s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${c.blue}" stroke-width="3.5"/><circle cx="${A.X(th)}" cy="${A.Y(Eth(P,th))}" r="8" fill="${c.org}"/>`;$('plot').innerHTML=s+'</svg>';}
+ else{$('ttl').textContent=f.n+' fibres: a bundle pulled to failure';if(!B)B=bundle();const k=Math.min(200,Math.floor((performance.now()-B.t0)/20));const e=B.emax*k/200;
+  for(let i=0;i<80;i++){const x=20+i*10.9,broken=B.strains[i]<=e;g.fillStyle=broken?'#c0392b':'#2b2f36';if(broken){const cy=40+(B.st[i]/f.s)*60%160;g.fillRect(x,20,6,cy-4);g.fillRect(x,cy+4,6,230-cy);}else g.fillRect(x,20,6,210);}
+  g.fillStyle=c.ink;g.font='15px Inter';g.fillText(`strain ${(e*100).toFixed(2)}% · ${B.strains.filter(s=>s<=e).length} of 80 fibres broken (red)`,20,246);
+  const ymax=Math.max(...B.curve.map(p=>p[1]))*1.15;const o={W:900,H:270,ml:80,mr:20,mt:10,mb:50,xmin:0,xmax:B.emax*100,ymin:0,ymax,xl:'Strain (%)',yl:'Fibre stress (MPa)',xt:[0,+(B.emax*50).toFixed(2),+(B.emax*100).toFixed(2)],yt:[0,Math.round(ymax/2),Math.round(ymax)]};const A=axes(o);let s=A.s;s+=`<polyline points="${B.curve.slice(0,k+1).map(p=>A.X(p[0])+','+A.Y(p[1])).join(' ')}" fill="none" stroke="${c.blue}" stroke-width="3.5"/>`;$('plot').innerHTML=s+'</svg>';}
+ if(tab==='bun'&&B){const pk=Math.max(...B.curve.map(p=>p[1])),mean=B.st.reduce((a,b)=>a+b,0)/80;reads('reads',[[mean.toFixed(0)+' MPa','Mean single-fibre strength'],[pk.toFixed(0)+' MPa','Bundle peak stress'],[(pk/mean*100).toFixed(0)+'%','Bundle efficiency'],[(pk*vf/1000).toFixed(2)+' GPa','Composite strength estimate (fibres only × V_f)']]);$('msg').innerHTML='Equal load sharing: once some fibres break, the rest carry more, and the bundle peaks below the mean fibre strength.';}
+ else reads('reads',[[P.E1.toFixed(1)+' GPa','E₁ along fibres'],[P.E2.toFixed(2)+' GPa','E₂ across fibres'],[Eth(P,th).toFixed(1)+' GPa',`E at θ = ${th}°`],[P.rho.toFixed(2)+' g/cm³','Density'],[(Math.sqrt(P.E1)/P.rho).toFixed(2),'E₁^½/ρ (stiff light beam index)']]);
+ if(tab!=='bun')$('msg').innerHTML=`Aluminum for comparison: E 69 GPa, ρ 2.70 g/cm³, E^½/ρ = 3.07.`;requestAnimationFrame(draw);}
+$('sys').innerHTML=Object.entries(F).map(([k,v])=>`<button type="button" data-k="${k}">${v.n}</button>`).join('');
+const press=()=>{document.querySelectorAll('#sys button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===sys));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));};
+document.querySelectorAll('#sys button').forEach(b=>b.onclick=()=>{sys=b.dataset.k;B=null;press();});document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;B=null;press();});
+$('pull').onclick=()=>{tab='bun';B=bundle();press();};
+const q=new URLSearchParams(location.search);if(q.get('sys')&&F[q.get('sys')])sys=q.get('sys');if(['rom','ang','bun'].includes(q.get('tab')))tab=q.get('tab');if(q.get('vf'))$('vf').value=q.get('vf');if(q.get('th'))$('th').value=q.get('th');press();
+window.comp=(k,vf,th)=>{const P=props(F[k],vf);return {E1:+P.E1.toFixed(2),E2:+P.E2.toFixed(3),G12:+P.G12.toFixed(3),nu12:+P.nu12.toFixed(3),rho:+P.rho.toFixed(3),Eth:+Eth(P,th).toFixed(2)};};window.bun=(k)=>{sys=k;const b=bundle();B=b;b.t0=-1e9;const pk=Math.max(...b.curve.map(p=>p[1]));return {mean:+(b.st.reduce((a,c)=>a+c,0)/80).toFixed(0),peak:+pk.toFixed(0)};};
+draw();
+
+}
+</script></body></html>
