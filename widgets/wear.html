@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pin-on-disk friction and wear tester</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precise bench instrument for an engineering-materials class: calm, exact, inviting to poke.
+   IDEA: a lab instrument panel: live picture of the physics, labelled knobs, big readouts.
+   PICTURE: the physics drawn large (diagram, chart or animation) that responds to every knob.
+   COLOUR and TYPE: course deck palette: navy ink, warm paper, blue signal, orange accent; Space Grotesk + Inter.
+   LAYOUT: title band, then picture beside controls and readouts, then guided tasks; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#F7F6F2,#0F1B2D);--panel:light-dark(#FFFFFF,#16263D);--ink:light-dark(#13233A,#E8EDF4);--mute:light-dark(#5D6878,#9FB0C6);--line:light-dark(#D9DEE6,#2A3D58);--blue:light-dark(#1F5FA8,#7FB0EE);--orange:light-dark(#B8621A,#F0A35A);--teal:light-dark(#2E8B7A,#6FD1BE);--warn:light-dark(#A8322A,#FF8A80);--soft:light-dark(#ECF1F8,#1C304C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px)}h2{font-size:22px}h3{font-size:17px}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.top{background:#13233A;color:#F2F1EC;padding-bottom:22px}
+.top .tag{font-size:14px;color:#BFD0E4;margin:0 0 8px}
+.top p.lead{max-width:70ch;margin:10px 0 0;color:#DCE5F0}
+.wrap{max-width:1240px;margin:0 auto}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig{position:relative;min-height:380px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:grid;gap:14px}
+.knob label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.knob output{font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+select,button,input[type=number]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}.presets button{font-size:14px;min-height:40px}
+.presets button[aria-pressed=true]{background:var(--blue);color:var(--panel);border-color:var(--blue)}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.read{background:var(--soft);border-radius:10px;padding:10px 12px}
+.read b{display:block;font:700 clamp(22px,3vw,28px)/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+.read.big{grid-column:1/-1}.read.big b{font-size:clamp(28px,4vw,38px)}
+.verdict{border-radius:10px;padding:12px 14px;font-weight:600}
+.ok{background:light-dark(#E3F2EE,#173A36);color:var(--teal)}.bad{background:light-dark(#F8E3E1,#3D1F1E);color:var(--warn)}.mid{background:light-dark(#FBEBDC,#3A2A18);color:var(--orange)}
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tasks .card p{margin:8px 0 0}.tasks ol{margin:8px 0 0;padding-left:20px}
+.step{font-size:13px;font-weight:700;color:var(--orange);text-transform:none}
+.note{font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+footer{font-size:14px;color:var(--mute)}
+svg text{font-family:Inter,sans-serif}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.tasks{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+
+<style>.svgbox svg{width:100%;height:auto;display:block}.run{display:flex;gap:8px;flex-wrap:wrap}</style></head><body>
+<header class="band top"><div class="wrap"><p class="tag">ENGR 220 Engineering Materials · Live simulation · S16–S17, S21</p><h1>Pin-on-disk friction and wear tester</h1><p class="lead">A pin is pressed onto a spinning disk. A load cell measures the friction force; a profilometer measures how much material the pin loses. Change the materials, the load and the lubricant, and test Amontons' law of friction and Archard's law of wear.</p></div></header>
+<main class="band"><div class="wrap main">
+<div class="card"><h2>Tester</h2><div id="pic" class="svgbox"></div><div id="plot" class="svgbox" style="margin-top:8px"></div><div id="plot2" class="svgbox" style="margin-top:8px"></div><div class="legend"><span><i style="background:var(--blue)"></i>Measured</span><span><i style="background:var(--orange)"></i>Archard's law, V = K F s / H</span></div></div>
+<div class="ctrl"><div class="card ctrl"><h2>Set up</h2><div class="presets" id="mats"></div>
+<div class="knob"><label for="F">Normal load <output id="Fo"></output></label><input id="F" type="range" min="5" max="100" step="5" value="20"></div>
+<div class="knob"><label for="v">Sliding speed <output id="vo"></output></label><input id="v" type="range" min="0.1" max="2" step="0.1" value="0.5"></div>
+<div class="seg" id="lub"><button type="button" data-l="0" aria-pressed="true">Dry</button><button type="button" data-l="1" aria-pressed="false">Oil lubricated</button></div>
+<div class="run"><button type="button" id="go">Start</button><button type="button" id="rs">New pin</button></div></div>
+<div class="card"><h2>Readings</h2><div class="reads" id="reads"></div><p class="note" id="msg" style="margin:10px 0 0"></p></div></div></div></main>
+<section class="band" style="padding-top:0"><div class="wrap tasks">
+<div class="card"><p class="step">Predict</p><h3>Guess first</h3><p>Double the load on a dry steel pin. Does the friction coefficient double, halve or stay the same? Does the wear rate?</p></div>
+<div class="card"><p class="step">Explore</p><h3>Find out</h3><ol><li>Mild steel on mild steel, dry, 20 N then 40 N: read μ and the wear volume after 1 km.</li><li>Same pair, lubricated. How much do μ and wear change?</li><li>Compare brass, PTFE and hardened tool steel pins. Rank the wear coefficient K.</li></ol></div>
+<div class="card"><p class="step">Explain</p><h3>One sentence each</h3><p>Why does friction not depend on the apparent contact area? Why does a hard pin wear less?</p></div>
+</div></section>
+<footer class="band"><div class="wrap">Model. Friction F<sub>f</sub> = μF<sub>N</sub> (Amontons), with a short running-in period and ±5% fluctuation. Wear volume V = K F<sub>N</sub> s / H (Archard), with K the dimensionless wear coefficient and H the hardness of the softer (wearing) pin; the measured volume carries ±10% scatter and small jumps (debris). K and H for dry pins on a tool-steel or same-material disk are Archard's classic values as listed in Hutchings, <i>Tribology</i> (mild steel on mild steel 7 × 10⁻³, H 186 HV; 60/40 brass 6 × 10⁻⁴, 95 HV; tool steel 1.3 × 10⁻⁴, 850 HV; PTFE 2.5 × 10⁻⁵, 5 HV; polyethylene 1.3 × 10⁻⁷, 17 HV); μ values typical. Oil lubrication (boundary regime) is modelled as μ = 0.10 and K reduced by a factor of 10⁴.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color||'#888';};
+const C=()=>({ink:css('--ink'),mute:css('--mute'),line:css('--line'),blue:css('--blue'),org:css('--orange'),teal:css('--teal'),warn:css('--warn'),soft:css('--soft'),panel:css('--panel')});
+const fmt=(v,d=0)=>Number.isFinite(v)?v.toFixed(d):'…';
+const reads=(id,R)=>{$(id).innerHTML=R.map(r=>`<div class="read${r[2]?' big':''}"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');};
+function axes(o){ // o: {W,H,ml,mr,mt,mb,xmin,xmax,ymin,ymax,xlog,ylog,xl,yl,xt,yt,xf,yf}
+  const c=C(); const lx=v=>o.xlog?Math.log10(v):v, ly=v=>o.ylog?Math.log10(v):v;
+  const X=v=>o.ml+(lx(v)-lx(o.xmin))/(lx(o.xmax)-lx(o.xmin))*(o.W-o.ml-o.mr), Y=v=>o.H-o.mb-(ly(v)-ly(o.ymin))/(ly(o.ymax)-ly(o.ymin))*(o.H-o.mt-o.mb);
+  let s=`<svg viewBox="0 0 ${o.W} ${o.H}" role="img" aria-label="${o.aria||'chart'}">`;
+  for(const v of o.yt){s+=`<line x1="${o.ml}" x2="${o.W-o.mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c.line}"/><text x="${o.ml-6}" y="${Y(v)+6}" font-size="17" fill="${c.mute}" text-anchor="end">${(o.yf||String)(v)}</text>`;}
+  for(const v of o.xt){s+=`<text x="${X(v)}" y="${o.H-o.mb+24}" font-size="17" fill="${c.mute}" text-anchor="middle">${(o.xf||String)(v)}</text>`;}
+  s+=`<text x="${(o.ml+o.W-o.mr)/2}" y="${o.H-8}" font-size="18" fill="${c.ink}" text-anchor="middle">${o.xl}</text><text transform="translate(18 ${(o.H-o.mb+o.mt)/2}) rotate(-90)" font-size="18" fill="${c.ink}" text-anchor="middle">${o.yl}</text>`;
+  return {s,X,Y,c}; }
+const sup=n=>String(n).split('').map(ch=>'⁰¹²³⁴⁵⁶⁷⁸⁹⁻'['0123456789-'.indexOf(ch)]).join('');
+const pow10=v=>'10'+sup(Math.round(Math.log10(v)));
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+// name, mu dry, K, H (HV), colour
+const M={ms:['Mild steel on mild steel',0.6,7e-3,186,'#7D8794'],br:['60/40 brass on tool steel',0.35,6e-4,95,'#D9A441'],ts:['Tool steel on tool steel',0.5,1.3e-4,850,'#5D6878'],ptfe:['PTFE on tool steel',0.12,2.5e-5,5,'#E8EAEE'],pe:['Polyethylene on tool steel',0.25,1.3e-7,17,'#DCE5F0']};
+let mat='ms',lub=0,running=false,s=0,V=0,ang=0,hist=[],muNow=0;
+function par(){const m=M[mat];return {mu:lub?0.10:m[1],K:lub?m[2]*1e-4:m[2],H:m[3]*9.807};} // H in MPa
+function step(){if(!running)return;const F=+$('F').value,v=+$('v').value,p=par();const ds=v*8;s+=ds;ang+=v*4;
+ const run=Math.exp(-s/40);muNow=p.mu*(1+0.5*run)*(1+0.05*gauss());const dV=p.K*F*ds*1000/p.H*(1+0.6*gauss())*(Math.random()<0.02?3:1); V+=Math.max(0,dV);hist.push([s,muNow,V]);if(s>=1000){running=false;$('go').textContent='Done (1 km)';}}
+function draw(){const c=C(),F=+$('F').value,p=par();const W=900,H=260;let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pin on a spinning disk"><ellipse cx="450" cy="170" rx="300" ry="70" fill="#C9CED6" stroke="${c.ink}"/><ellipse cx="450" cy="170" rx="200" ry="46" fill="none" stroke="${c.mute}" stroke-width="${2+Math.min(10,V*0.1)}" opacity="0.6"/>`;
+ for(let k=0;k<8;k++){const a=ang+k*Math.PI/4;g+=`<line x1="450" y1="170" x2="${450+300*Math.cos(a)}" y2="${170+70*Math.sin(a)}" stroke="#AEB6C1"/>`;}
+ const len=Math.max(10,80-V/28.3*10);g+=`<rect x="630" y="${124-len}" width="22" height="${len}" fill="${M[mat][4]}" stroke="${c.ink}"/><rect x="620" y="${100-len-20}" width="42" height="20" fill="#13233A"/><path d="M641 ${60-len} l0 -30 m-10 18 l10 12 l10 -12" stroke="${c.org}" stroke-width="3" fill="none"/><text x="670" y="${45-len}" font-size="17" fill="${c.ink}">${F} N</text>`;
+ g+=`<text x="40" y="34" font-size="19" fill="${c.ink}">${lub?'Oil film':'Dry contact'} · sliding distance ${s.toFixed(0)} m</text></svg>`;$('pic').innerHTML=g;
+ const o={W:900,H:240,ml:80,mr:20,mt:12,mb:52,xmin:0,xmax:1000,ymin:0,ymax:1,xl:'Sliding distance (m)',yl:'μ',xt:[0,250,500,750,1000],yt:[0,0.25,0.5,0.75,1]};const A=axes(o);let q=A.s;
+ if(hist.length>1)q+=`<polyline points="${hist.map(h=>A.X(h[0])+','+A.Y(Math.min(1,h[1]))).join(' ')}" fill="none" stroke="${c.blue}" stroke-width="2"/>`;$('plot').innerHTML=q+'</svg>';
+ const Vth=s=>p.K*F*s*1000/p.H;const vmax=Math.max(Vth(1000),1e-9)*1.4;const o2={W:900,H:240,ml:90,mr:20,mt:12,mb:52,xmin:0,xmax:1000,ymin:0,ymax:vmax,xl:'Sliding distance (m)',yl:'Wear volume (mm³)',xt:[0,250,500,750,1000],yt:[0,vmax/2,vmax],yf:v=>v.toPrecision(2)};const B=axes(o2);let r=B.s;
+ r+=`<line x1="${B.X(0)}" y1="${B.Y(0)}" x2="${B.X(1000)}" y2="${B.Y(Vth(1000))}" stroke="${c.org}" stroke-dasharray="7 5" stroke-width="2"/>`;if(hist.length>1)r+=`<polyline points="${hist.map(h=>B.X(h[0])+','+B.Y(Math.min(vmax,h[2]))).join(' ')}" fill="none" stroke="${c.blue}" stroke-width="3"/>`;$('plot2').innerHTML=r+'</svg>';
+ const muAvg=hist.length>20?hist.slice(-20).reduce((a,h)=>a+h[1],0)/20:NaN;const Kmeas=s>50?V*p.H/(F*s*1000):NaN;
+ reads('reads',[[fmt(muAvg,2),'Friction coefficient μ (measured, last 20 readings)'],[fmt(muAvg*F,1)+' N','Friction force'],[V.toPrecision(3)+' mm³','Wear volume (measured)'],[Vth(s).toPrecision(3)+' mm³','Archard prediction at this distance'],[Number.isFinite(Kmeas)?Kmeas.toExponential(1):'…','K from your data, V·H/(F·s)'],[p.K.toExponential(1),'K in the model']]);
+ $('msg').innerHTML='Archard: wear volume grows with load and distance, and falls with hardness. Hardness in MPa = 9.81 × HV; pin 6 mm in diameter.';}
+function reset(){running=false;s=0;V=0;hist=[];$('go').textContent='Start';document.querySelectorAll('#mats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===mat));}
+function loop(){for(let k=0;k<2;k++)step();draw();requestAnimationFrame(loop);}
+$('mats').innerHTML=Object.entries(M).map(([k,v])=>`<button type="button" data-k="${k}">${v[0]}</button>`).join('');
+document.querySelectorAll('#mats button').forEach(b=>b.onclick=()=>{mat=b.dataset.k;reset();});
+document.querySelectorAll('#lub button').forEach(b=>b.onclick=()=>{lub=+b.dataset.l;document.querySelectorAll('#lub button').forEach(x=>x.setAttribute('aria-pressed',x===b));reset();});
+const shF=()=>$('Fo').textContent=$('F').value+' N',shv=()=>$('vo').textContent=$('v').value+' m/s';shF();shv();$('F').oninput=()=>{shF();reset();};$('v').oninput=shv;
+$('go').onclick=()=>{if(s>=1000)return;running=!running;$('go').textContent=running?'Pause':'Continue';};$('rs').onclick=reset;
+const q=new URLSearchParams(location.search);if(q.get('mat')&&M[q.get('mat')])mat=q.get('mat');reset();window.labState=()=>({mat,lub,s,V,par:par()});loop();
+
+}
+</script></body></html>

@@ -62,6 +62,18 @@ export const COURSE = {
   "thermal": {
    "name": "Thermal expansion and thermal stress lab",
    "file": "widgets/thermal.html"
+  },
+  "galvanic": {
+   "name": "Galvanic corrosion cell",
+   "file": "widgets/galvanic.html"
+  },
+  "wear": {
+   "name": "Friction and wear tester",
+   "file": "widgets/wear.html"
+  },
+  "ndt": {
+   "name": "Ultrasonic flaw detector",
+   "file": "widgets/ndt.html"
   }
  },
  "sessions": [
@@ -1059,6 +1071,631 @@ export const COURSE = {
     "graded": true,
     "covers": "Two problems like HW3 #1 (tensile properties from a test record) and HW3 #3 (hardness to strength), with new numbers. Closed book, calculator allowed, 10 minutes."
    }
+  },
+  {
+   "id": "S13",
+   "week": 5,
+   "day": "Wed",
+   "date": "2027-02-17",
+   "title": "Corrosion I: the electrochemical cell and the galvanic series",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "A boat builder joins sheets in sea water. Option 1: steel rivets in a copper sheet. Option 2: copper rivets in a steel sheet. Which joint fails first?",
+     "options": [
+      {
+       "k": "A",
+       "t": "Option 1: the steel rivets, a small anode on a large cathode"
+      },
+      {
+       "k": "B",
+       "t": "Option 2: the copper rivets"
+      },
+      {
+       "k": "C",
+       "t": "Both the same: same two metals"
+      },
+      {
+       "k": "D",
+       "t": "Neither: copper protects steel"
+      }
+     ]
+    }
+   ],
+   "exit": "Why does the anode corrode faster when the cathode is larger, even though the cathode itself does not dissolve?",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: rivets in sea water"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: anode, cathode, electrolyte, metallic path"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: name the four parts in a car door"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 2: the galvanic series; mixed potential; the area effect"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: galvanic corrosion cell"
+    ],
+    [
+     9,
+     "active",
+     "Pair problem: how fast do the rivets go?"
+    ],
+    [
+     4,
+     "active",
+     "Real world: the Statue of Liberty's armature"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "galvanic",
+   "deck": "slides/week5.pdf#page=2",
+   "quiz": null
+  },
+  {
+   "id": "S14",
+   "week": 5,
+   "day": "Fri",
+   "date": "2027-02-19",
+   "title": "Corrosion II: forms of corrosion and corrosion rate",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "A 304 stainless steel bolt on a boat deck rusted only under its washer, where salt water sat in the gap. The rest of the bolt is bright. Why?",
+     "options": [
+      {
+       "k": "A",
+       "t": "The washer was a different metal"
+      },
+      {
+       "k": "B",
+       "t": "Crevice corrosion: oxygen ran out in the gap, the passive film broke down"
+      },
+      {
+       "k": "C",
+       "t": "The bolt was not really stainless"
+      },
+      {
+       "k": "D",
+       "t": "Stress from tightening caused uniform corrosion"
+      }
+     ]
+    }
+   ],
+   "exit": "Name one form of corrosion that a weight-loss coupon would badly underestimate, and say why.",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: the rusty stainless bolt"
+    ],
+    [
+     9,
+     "talk",
+     "Talk 1: eight forms of corrosion, with photos of each"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: which form is most dangerous, and why?"
+    ],
+    [
+     6,
+     "talk",
+     "Talk 2: corrosion rate from weight loss and Faraday's law"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: galvanic cell, a year's coupon"
+    ],
+    [
+     9,
+     "active",
+     "Pair problem: rate from a coupon"
+    ],
+    [
+     4,
+     "active",
+     "Real world: the Silver Bridge"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "galvanic",
+   "deck": "slides/week5.pdf#page=13",
+   "quiz": null
+  },
+  {
+   "id": "S15",
+   "week": 5,
+   "day": "Mon",
+   "date": "2027-02-22",
+   "title": "Corrosion III: protection by coatings, cathodic protection and design",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "Ships carry blocks of zinc bolted to their steel hulls near the propeller. What are they for?",
+     "options": [
+      {
+       "k": "A",
+       "t": "Ballast for balance"
+      },
+      {
+       "k": "B",
+       "t": "Sacrificial anodes: zinc corrodes so the steel does not"
+      },
+      {
+       "k": "C",
+       "t": "To stop barnacles"
+      },
+      {
+       "k": "D",
+       "t": "To strengthen the hull plating"
+      }
+     ]
+    }
+   ],
+   "exit": "A galvanized (zinc-coated) steel fence post is scratched through to the steel. Why does the scratch not rust at first?",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: zinc blocks on ships"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 1: barriers, galvanizing, inhibitors"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 2: cathodic protection (sacrificial, impressed current); design rules"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: fix the Statue of Liberty"
+    ],
+    [
+     11,
+     "active",
+     "Widget lab: protect steel with zinc"
+    ],
+    [
+     10,
+     "quiz",
+     "Quiz 4 (from HW4)"
+    ],
+    [
+     5,
+     "active",
+     "Real world: buried pipelines"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "galvanic",
+   "deck": "slides/week5.pdf#page=24",
+   "quiz": {
+    "title": "Quiz 4",
+    "graded": true,
+    "covers": "Two problems like HW4 #3 (specific stiffness and the right index) and HW4 #4 (thermal stress), with new numbers. Closed book, calculator allowed, 10 minutes."
+   }
+  },
+  {
+   "id": "S16",
+   "week": 6,
+   "day": "Wed",
+   "date": "2027-02-24",
+   "title": "Tribology I: contact and friction",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "A brick slides across a table. It is turned from lying flat to standing on its narrow edge, tripling the pressure but cutting the contact area to a third. The friction force…",
+     "options": [
+      {
+       "k": "A",
+       "t": "Triples"
+      },
+      {
+       "k": "B",
+       "t": "Drops to a third"
+      },
+      {
+       "k": "C",
+       "t": "Stays about the same"
+      },
+      {
+       "k": "D",
+       "t": "Disappears: less contact"
+      }
+     ]
+    }
+   ],
+   "exit": "Why is the real contact area between two 'flat' metal blocks only a tiny fraction of the apparent area, and why does that make friction independent of apparent area?",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: the brick on its edge"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: rough surfaces, real contact area, Amontons' laws"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: why are tyres wide, then?"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 2: adhesion and ploughing; static vs kinetic; brake materials"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: pin-on-disk, friction"
+    ],
+    [
+     9,
+     "active",
+     "Pair problem: pushing a crate"
+    ],
+    [
+     4,
+     "active",
+     "Real world: copper-free brake pads"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "wear",
+   "deck": "slides/week6.pdf#page=2",
+   "quiz": null
+  },
+  {
+   "id": "S17",
+   "week": 6,
+   "day": "Fri",
+   "date": "2027-02-26",
+   "title": "Tribology II: wear mechanisms, Archard's law and lubrication",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "Same load and sliding distance on a steel disk. Which pin loses the most volume: soft PTFE (K 2.5 × 10⁻⁵, 5 HV), mild steel on mild steel (K 7 × 10⁻³, 186 HV) or hardened tool steel (K 1.3 × 10⁻⁴, 850 HV)?",
+     "options": [
+      {
+       "k": "A",
+       "t": "PTFE: it is by far the softest"
+      },
+      {
+       "k": "B",
+       "t": "Mild steel on mild steel"
+      },
+      {
+       "k": "C",
+       "t": "Hardened tool steel"
+      },
+      {
+       "k": "D",
+       "t": "All the same: same load and distance"
+      }
+     ]
+    }
+   ],
+   "exit": "Give one change of material and one change of operating condition that would each cut a pin's wear rate by at least ten times.",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: which pin wears most?"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: adhesive, abrasive, fatigue and corrosive wear"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: what wears a ski?"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 2: Archard's law; lubrication regimes and the Stribeck curve"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: pin-on-disk, wear"
+    ],
+    [
+     9,
+     "active",
+     "Pair problem: how long will the bushing last?"
+    ],
+    [
+     4,
+     "active",
+     "Real world: metal-on-metal hip implants"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "wear",
+   "deck": "slides/week6.pdf#page=13",
+   "quiz": null
+  },
+  {
+   "id": "S18",
+   "week": 6,
+   "day": "Mon",
+   "date": "2027-03-01",
+   "title": "Inspection: nondestructive testing",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "A 5 MHz probe on a 50 mm steel plate (c = 5920 m/s) sees the back-wall echo at 16.9 µs and a flaw echo at 6.8 µs. How deep is the flaw?",
+     "options": [
+      {
+       "k": "A",
+       "t": "About 20 mm"
+      },
+      {
+       "k": "B",
+       "t": "About 40 mm"
+      },
+      {
+       "k": "C",
+       "t": "About 10 mm"
+      },
+      {
+       "k": "D",
+       "t": "Cannot tell without the flaw's size"
+      }
+     ]
+    }
+   ],
+   "exit": "You must check welds on a steel pressure vessel for both surface cracks and internal porosity. Which two methods would you use, and why each?",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: how deep is the flaw?"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 1: visual, dye penetrant, magnetic particle, eddy current"
+    ],
+    [
+     6,
+     "talk",
+     "Talk 2: ultrasonics and radiography; probability of detection"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: which method for which flaw?"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: ultrasonic flaw detector"
+    ],
+    [
+     10,
+     "quiz",
+     "Quiz 5 (from HW5)"
+    ],
+    [
+     5,
+     "active",
+     "Real world: United Airlines Flight 232"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "ndt",
+   "deck": "slides/week6.pdf#page=23",
+   "quiz": {
+    "title": "Quiz 5",
+    "graded": true,
+    "covers": "Two problems like HW5 #2 (galvanic couple and the area effect) and HW5 #4 (corrosion rate from weight loss), with new numbers. Closed book, calculator allowed, 10 minutes."
+   }
+  },
+  {
+   "id": "S19",
+   "week": 7,
+   "day": "Wed",
+   "date": "2027-03-03",
+   "title": "Review and problem session (S1–S18)",
+   "items": [],
+   "exit": "Which topic from S1–S18 do you most need to practise before the midterm? Name one specific problem type.",
+   "plan": [
+    [
+     5,
+     "talk",
+     "How the midterm works; what is on the formula sheet"
+    ],
+    [
+     15,
+     "active",
+     "Station rotation: four problem stations, 7 minutes each, part 1"
+    ],
+    [
+     15,
+     "active",
+     "Station rotation, part 2"
+    ],
+    [
+     10,
+     "active",
+     "Worked solutions: one team presents each station"
+    ],
+    [
+     3,
+     "talk",
+     "Last tips"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ]
+   ],
+   "widget": null,
+   "deck": "slides/week7.pdf#page=2",
+   "quiz": null
+  },
+  {
+   "id": "S20",
+   "week": 7,
+   "day": "Fri",
+   "date": "2027-03-05",
+   "title": "Midterm 1 (S1–S18)",
+   "items": [],
+   "exit": "",
+   "plan": [
+    [
+     2,
+     "talk",
+     "Instructions"
+    ],
+    [
+     48,
+     "quiz",
+     "Midterm 1: closed book, formula sheet provided, calculator allowed"
+    ]
+   ],
+   "widget": null,
+   "deck": "slides/week7.pdf#page=7",
+   "quiz": null
+  },
+  {
+   "id": "S21",
+   "week": 7,
+   "day": "Mon",
+   "date": "2027-03-15",
+   "title": "Studio B: failure investigation — corrosion and wear",
+   "items": [],
+   "exit": "What single piece of evidence convinced your team of the failure mechanism?",
+   "plan": [
+    [
+     3,
+     "talk",
+     "Brief: three case files, one per team"
+    ],
+    [
+     30,
+     "active",
+     "Investigate: evidence, simulation, root cause, fix"
+    ],
+    [
+     10,
+     "active",
+     "Oral checks at the tables"
+    ],
+    [
+     5,
+     "active",
+     "Teams post a one-line root cause and fix"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ]
+   ],
+   "widget": "galvanic",
+   "deck": "slides/week7.pdf#page=8",
+   "quiz": null
   }
  ],
  "schedule": [

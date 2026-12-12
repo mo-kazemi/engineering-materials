@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galvanic corrosion cell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precise bench instrument for an engineering-materials class: calm, exact, inviting to poke.
+   IDEA: a lab instrument panel: live picture of the physics, labelled knobs, big readouts.
+   PICTURE: the physics drawn large (diagram, chart or animation) that responds to every knob.
+   COLOUR and TYPE: course deck palette: navy ink, warm paper, blue signal, orange accent; Space Grotesk + Inter.
+   LAYOUT: title band, then picture beside controls and readouts, then guided tasks; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#F7F6F2,#0F1B2D);--panel:light-dark(#FFFFFF,#16263D);--ink:light-dark(#13233A,#E8EDF4);--mute:light-dark(#5D6878,#9FB0C6);--line:light-dark(#D9DEE6,#2A3D58);--blue:light-dark(#1F5FA8,#7FB0EE);--orange:light-dark(#B8621A,#F0A35A);--teal:light-dark(#2E8B7A,#6FD1BE);--warn:light-dark(#A8322A,#FF8A80);--soft:light-dark(#ECF1F8,#1C304C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px)}h2{font-size:22px}h3{font-size:17px}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.top{background:#13233A;color:#F2F1EC;padding-bottom:22px}
+.top .tag{font-size:14px;color:#BFD0E4;margin:0 0 8px}
+.top p.lead{max-width:70ch;margin:10px 0 0;color:#DCE5F0}
+.wrap{max-width:1240px;margin:0 auto}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig{position:relative;min-height:380px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:grid;gap:14px}
+.knob label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.knob output{font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+select,button,input[type=number]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}.presets button{font-size:14px;min-height:40px}
+.presets button[aria-pressed=true]{background:var(--blue);color:var(--panel);border-color:var(--blue)}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.read{background:var(--soft);border-radius:10px;padding:10px 12px}
+.read b{display:block;font:700 clamp(22px,3vw,28px)/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+.read.big{grid-column:1/-1}.read.big b{font-size:clamp(28px,4vw,38px)}
+.verdict{border-radius:10px;padding:12px 14px;font-weight:600}
+.ok{background:light-dark(#E3F2EE,#173A36);color:var(--teal)}.bad{background:light-dark(#F8E3E1,#3D1F1E);color:var(--warn)}.mid{background:light-dark(#FBEBDC,#3A2A18);color:var(--orange)}
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tasks .card p{margin:8px 0 0}.tasks ol{margin:8px 0 0;padding-left:20px}
+.step{font-size:13px;font-weight:700;color:var(--orange);text-transform:none}
+.note{font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+footer{font-size:14px;color:var(--mute)}
+svg text{font-family:Inter,sans-serif}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.tasks{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+
+<style>.svgbox svg{width:100%;height:auto;display:block}.run{display:flex;gap:8px;flex-wrap:wrap}</style></head><body>
+<header class="band top"><div class="wrap"><p class="tag">ENGR 220 Engineering Materials · Live simulation · S13–S15, S21</p><h1>Galvanic corrosion cell</h1><p class="lead">Connect two metals with a wire and drop them in sea water. One becomes the anode and dissolves; the other becomes the cathode and is protected. Change the pair and the area ratio, and watch the mixed potential, the current and the corrosion rate follow from the electrochemistry.</p></div></header>
+<main class="band"><div class="wrap main">
+<div class="card"><h2>Cell</h2><div id="pic" class="svgbox"></div><div id="plot" class="svgbox" style="margin-top:8px"></div><div class="legend"><span><i style="background:var(--orange)"></i>Anodic (dissolution) current of each metal × its area</span><span><i style="background:var(--blue)"></i>Total oxygen reduction (cathodic) current</span></div></div>
+<div class="ctrl">
+<div class="card ctrl"><h2>Set up</h2>
+<div class="knob"><label for="m1">Metal 1</label><select id="m1"></select></div>
+<div class="knob"><label for="m2">Metal 2</label><select id="m2"></select></div>
+<div class="knob"><label for="ar">Area of metal 2 ÷ area of metal 1 <output id="aro"></output></label><input id="ar" type="range" min="-2" max="2" step="0.1" value="0"></div>
+<div class="run"><button type="button" id="wire" aria-pressed="true">Wire connected</button><button type="button" id="soak">Soak 1 year</button></div></div>
+<div class="card"><h2>Readings</h2><div class="reads" id="reads"></div><p class="note" id="msg" style="margin:10px 0 0"></p></div>
+</div></div></main>
+<section class="band" style="padding-top:0"><div class="wrap tasks">
+<div class="card"><p class="step">Predict</p><h3>Guess first</h3><p>Steel rivets in a copper sheet, or copper rivets in a steel sheet: which joint fails first, and why?</p></div>
+<div class="card"><p class="step">Explore</p><h3>Find out</h3><ol><li>Steel with copper at equal areas. Which is the anode? Read the couple potential and the steel's corrosion rate.</li><li>Make the copper 100 times larger, then 100 times smaller. What happens to the steel?</li><li>Couple zinc to steel. What happens to the steel's own corrosion?</li><li>Soak a year and compare the weighed loss with Faraday's law.</li></ol></div>
+<div class="card"><p class="step">Explain</p><h3>One sentence each</h3><p>Why does a small anode on a large cathode corrode so fast? Why is zinc on steel protection, not a problem?</p></div>
+</div></section>
+<footer class="band"><div class="wrap">Mixed-potential (Evans) model. Each metal dissolves with Tafel kinetics, i<sub>a</sub> = i<sub>self</sub>·10<sup>(E − E<sub>corr</sub>)/β</sup> with β = 60 mV per decade; active metals (Mg, Zn, Al, steel) corrode alone at i<sub>self</sub> = i<sub>L</sub>, copper at 0.1 i<sub>L</sub>, passive stainless and titanium at 0.0025 i<sub>L</sub>, and graphite not at all; oxygen reduction on both surfaces is limited by diffusion at i<sub>L</sub> = 20 µA/cm² (aerated, slowly moving sea water, order of magnitude). Connected, the potential E<sub>couple</sub> is where total anodic current equals total cathodic current. Free corrosion potentials are typical sea-water values against a saturated calomel electrode (galvanic series, ASTM G82 style tables): magnesium −1.60, zinc −1.03, aluminum alloy −0.79, carbon steel −0.61, copper −0.36, passive 316 stainless −0.05, titanium −0.02, graphite +0.25 V. Corrosion rate from Faraday's law: rate = i·M/(nFρ). A year's weighed loss adds ±8% scatter. Real couples also depend on films, flow and temperature.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color||'#888';};
+const C=()=>({ink:css('--ink'),mute:css('--mute'),line:css('--line'),blue:css('--blue'),org:css('--orange'),teal:css('--teal'),warn:css('--warn'),soft:css('--soft'),panel:css('--panel')});
+const fmt=(v,d=0)=>Number.isFinite(v)?v.toFixed(d):'…';
+const reads=(id,R)=>{$(id).innerHTML=R.map(r=>`<div class="read${r[2]?' big':''}"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');};
+function axes(o){ // o: {W,H,ml,mr,mt,mb,xmin,xmax,ymin,ymax,xlog,ylog,xl,yl,xt,yt,xf,yf}
+  const c=C(); const lx=v=>o.xlog?Math.log10(v):v, ly=v=>o.ylog?Math.log10(v):v;
+  const X=v=>o.ml+(lx(v)-lx(o.xmin))/(lx(o.xmax)-lx(o.xmin))*(o.W-o.ml-o.mr), Y=v=>o.H-o.mb-(ly(v)-ly(o.ymin))/(ly(o.ymax)-ly(o.ymin))*(o.H-o.mt-o.mb);
+  let s=`<svg viewBox="0 0 ${o.W} ${o.H}" role="img" aria-label="${o.aria||'chart'}">`;
+  for(const v of o.yt){s+=`<line x1="${o.ml}" x2="${o.W-o.mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c.line}"/><text x="${o.ml-6}" y="${Y(v)+6}" font-size="17" fill="${c.mute}" text-anchor="end">${(o.yf||String)(v)}</text>`;}
+  for(const v of o.xt){s+=`<text x="${X(v)}" y="${o.H-o.mb+24}" font-size="17" fill="${c.mute}" text-anchor="middle">${(o.xf||String)(v)}</text>`;}
+  s+=`<text x="${(o.ml+o.W-o.mr)/2}" y="${o.H-8}" font-size="18" fill="${c.ink}" text-anchor="middle">${o.xl}</text><text transform="translate(18 ${(o.H-o.mb+o.mt)/2}) rotate(-90)" font-size="18" fill="${c.ink}" text-anchor="middle">${o.yl}</text>`;
+  return {s,X,Y,c}; }
+const sup=n=>String(n).split('').map(ch=>'⁰¹²³⁴⁵⁶⁷⁸⁹⁻'['0123456789-'.indexOf(ch)]).join('');
+const pow10=v=>'10'+sup(Math.round(Math.log10(v)));
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+// name, Ecorr V(SCE), M g/mol, n, rho g/cm3, colour
+const MET={mg:['Magnesium',-1.60,24.31,2,1.74,'#B9C2CC',1],zn:['Zinc',-1.03,65.38,2,7.14,'#A7B1BC',1],al:['Aluminum alloy',-0.79,26.98,3,2.70,'#C9CED6',1],fe:['Carbon steel',-0.61,55.85,2,7.87,'#7D8794',1],cu:['Copper',-0.36,63.55,2,8.96,'#C77B45',0.1],ss:['316 stainless (passive)',-0.05,55.85,2,8.0,'#AEB6C1',0.0025],ti:['Titanium',-0.02,47.87,4,4.51,'#9AA4B2',0.0025],gr:['Graphite (carbon fibre)',0.25,12,4,2.2,'#3C4450',0]};
+const iL=20e-6,beta=0.060,F=96485; let wire=true,soak=null,ions=[];
+['m1','m2'].forEach((id,k)=>{$(id).innerHTML=Object.entries(MET).map(([key,v])=>`<option value="${key}">${v[0]} (${v[1].toFixed(2)} V)</option>`).join('');$(id).value=k?'cu':'fe';});
+const ia=(m,E)=>iL*MET[m][6]*Math.pow(10,(E-MET[m][1])/beta);
+function solve(){const m1=$('m1').value,m2=$('m2').value,r=Math.pow(10,+$('ar').value),A1=1,A2=r;
+ if(!wire) return {E1:MET[m1][1],E2:MET[m2][1],i1:iL*MET[m1][6],i2:iL*MET[m2][6],E:null,A1,A2,m1,m2};
+ let lo=-2,hi=0.6;for(let k=0;k<80;k++){const E=(lo+hi)/2;const net=A1*ia(m1,E)+A2*ia(m2,E)-(A1+A2)*iL;if(net>0)hi=E;else lo=E;}const E=(lo+hi)/2;return {E,i1:ia(m1,E),i2:ia(m2,E),A1,A2,m1,m2};}
+const rate=(m,i)=>i*MET[m][2]/(MET[m][3]*F*MET[m][4])*3.156e7*10; // mm/yr from A/cm2
+function draw(){const c=C(),S=solve();const W=900,H=330;let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Two metals in sea water"><rect x="80" y="110" width="740" height="200" rx="10" fill="${c.soft}" stroke="${c.line}"/><text x="96" y="300" font-size="16" fill="${c.mute}">sea water</text>`;
+ const w1=60,w2=Math.max(14,Math.min(300,60*S.A2));const x1=220,x2=620;
+ s+=`<rect x="${x1-w1/2}" y="60" width="${w1}" height="200" fill="${MET[S.m1][5]}" stroke="${c.ink}"/><rect x="${x2-w2/2}" y="60" width="${w2}" height="200" fill="${MET[S.m2][5]}" stroke="${c.ink}"/>`;
+ s+=`<text x="${x1}" y="50" font-size="17" fill="${c.ink}" text-anchor="middle">${MET[S.m1][0]}</text><text x="${x2}" y="50" font-size="17" fill="${c.ink}" text-anchor="middle">${MET[S.m2][0]}</text>`;
+ if(wire){s+=`<path d="M ${x1} 60 L ${x1} 22 L ${x2} 22 L ${x2} 60" fill="none" stroke="${c.ink}" stroke-width="3"/>`;}
+ const anode=wire?(S.i1*S.A1>S.i2*S.A2?1:2):0;
+ // electrons along the wire and ions from anode
+ if(wire){const t=performance.now()/1000;for(let k=0;k<6;k++){const f=((t*0.4+k/6)%1);const x=anode===1?x1+(x2-x1)*f:x2-(x2-x1)*f;s+=`<circle cx="${x}" cy="22" r="5" fill="${c.blue}"/>`;} s+=`<text x="${(x1+x2)/2}" y="16" font-size="15" fill="${c.blue}" text-anchor="middle">electrons →${anode===1?'':' (reversed)'}</text>`;}
+ const ax=anode===2?x2:x1, aw=anode===2?w2:w1; const ia_d=anode===2?S.i2:S.i1;
+ if(Math.random()<Math.min(0.9,ia_d/iL*0.08)&&MET[anode===2?S.m2:S.m1][6]>0) ions.push({x:ax+(Math.random()<0.5?-1:1)*(aw/2+2),y:120+Math.random()*130,vx:(Math.random()-0.5)*1.5,life:90});
+ ions=ions.filter(p=>p.life-->0);for(const p of ions){p.x+=p.vx*(p.x>ax?1:-1)+(p.x>ax?0.6:-0.6);s+=`<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="${c.org}" opacity="${p.life/90}"/>`;}
+ s+=`<text x="${ax}" y="285" font-size="16" fill="${c.org}" text-anchor="middle">${wire?'anode: dissolves':'both corrode alone'}</text></svg>`;$('pic').innerHTML=s;
+ // Evans diagram
+ const o={W:900,H:360,ml:90,mr:20,mt:16,mb:60,xmin:1e-7,xmax:1e-1,ymin:-1.8,ymax:0.4,xlog:1,xl:'Current (A, for 1 cm² of metal 1; log scale)',yl:'Potential (V vs SCE)',xt:[1e-7,1e-6,1e-5,1e-4,1e-3,1e-2,1e-1],xf:pow10,yt:[-1.6,-1.2,-0.8,-0.4,0,0.4],yf:v=>v.toFixed(1)};
+ const A=axes(o);let p=A.s;for(const [m,a,col] of [[S.m1,S.A1,c.org],[S.m2,S.A2,'#8a5a2b']]){const pts=[];for(let E=MET[m][1]-0.42;E<=0.4;E+=0.01){const I=a*ia(m,E);if(I>1e-7&&I<1e-1)pts.push([I,E]);}p+=`<polyline points="${pts.map(q=>A.X(q[0])+','+A.Y(q[1])).join(' ')}" fill="none" stroke="${col}" stroke-width="3"/>`;}
+ const Ic=(S.A1+S.A2)*iL;p+=`<line x1="${A.X(Ic)}" x2="${A.X(Ic)}" y1="${A.Y(-1.8)}" y2="${A.Y(0.4)}" stroke="${c.blue}" stroke-width="3"/>`;
+ if(wire)p+=`<line x1="${o.ml}" x2="${o.W-o.mr}" y1="${A.Y(S.E)}" y2="${A.Y(S.E)}" stroke="${c.mute}" stroke-dasharray="4 4"/><text x="${o.ml+8}" y="${A.Y(S.E)-8}" font-size="16" fill="${c.ink}">E couple = ${S.E.toFixed(3)} V</text>`;
+ $('plot').innerHTML=p+'</svg>';
+ const r1=rate(S.m1,S.i1),r2=rate(S.m2,S.i2),r1a=rate(S.m1,iL*MET[S.m1][6]),r2a=rate(S.m2,iL*MET[S.m2][6]);
+ const an=anode===2?S.m2:S.m1, ian=anode===2?S.i2:S.i1, Aan=anode===2?S.A2:S.A1, Acat=anode===2?S.A1:S.A2;
+ reads('reads',[[wire?S.E.toFixed(3)+' V':'—','Couple potential (simulated)'],[fmt(1e6*S.i1,1)+' µA/cm²','Metal 1 dissolution current density'],[fmt(r1,3)+' mm/yr',`${MET[S.m1][0]} corrosion rate (alone: ${fmt(r1a,3)})`],[fmt(r2,3)+' mm/yr',`${MET[S.m2][0]} corrosion rate (alone: ${fmt(r2a,3)})`],[wire?'×'+fmt(ian/(iL*MET[an][6]),1):'—','Anode attack vs alone (simulated)'],[wire?'×'+fmt(1+Acat/Aan,1):'—','Area rule: 1 + A_cathode/A_anode'],[soak?soak:'…','One-year coupon loss, metal 1 (g/cm²)']]);
+ $('msg').innerHTML='Faraday: mass loss = I·t·M/(nF). Large cathode, small anode: the same oxygen-reduction current is pushed through a small area.';}
+function loop(){draw();requestAnimationFrame(loop);}
+$('wire').onclick=()=>{wire=!wire;$('wire').setAttribute('aria-pressed',wire);$('wire').textContent=wire?'Wire connected':'Wire cut';soak=null;};
+$('soak').onclick=()=>{const S=solve();const g=S.i1*3.156e7*MET[S.m1][2]/(MET[S.m1][3]*F)*(1+0.08*gauss());const th=S.i1*3.156e7*MET[S.m1][2]/(MET[S.m1][3]*F);soak=`${g.toFixed(4)} (Faraday ${th.toFixed(4)})`;};
+const sh=()=>$('aro').textContent='×'+Math.pow(10,+$('ar').value).toPrecision(2);sh();$('ar').oninput=()=>{sh();soak=null;};['m1','m2'].forEach(id=>$(id).onchange=()=>{soak=null;});
+const q=new URLSearchParams(location.search);if(q.get('m1'))$('m1').value=q.get('m1');if(q.get('m2'))$('m2').value=q.get('m2');if(q.get('ar'))$('ar').value=q.get('ar');sh();
+window.labSolve=()=>{const S=solve();return {...S,r1:rate(S.m1,S.i1),r2:rate(S.m2,S.i2)};};loop();
+
+}
+</script></body></html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ultrasonic flaw detector</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precise bench instrument for an engineering-materials class: calm, exact, inviting to poke.
+   IDEA: a lab instrument panel: live picture of the physics, labelled knobs, big readouts.
+   PICTURE: the physics drawn large (diagram, chart or animation) that responds to every knob.
+   COLOUR and TYPE: course deck palette: navy ink, warm paper, blue signal, orange accent; Space Grotesk + Inter.
+   LAYOUT: title band, then picture beside controls and readouts, then guided tasks; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#F7F6F2,#0F1B2D);--panel:light-dark(#FFFFFF,#16263D);--ink:light-dark(#13233A,#E8EDF4);--mute:light-dark(#5D6878,#9FB0C6);--line:light-dark(#D9DEE6,#2A3D58);--blue:light-dark(#1F5FA8,#7FB0EE);--orange:light-dark(#B8621A,#F0A35A);--teal:light-dark(#2E8B7A,#6FD1BE);--warn:light-dark(#A8322A,#FF8A80);--soft:light-dark(#ECF1F8,#1C304C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px)}h2{font-size:22px}h3{font-size:17px}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.top{background:#13233A;color:#F2F1EC;padding-bottom:22px}
+.top .tag{font-size:14px;color:#BFD0E4;margin:0 0 8px}
+.top p.lead{max-width:70ch;margin:10px 0 0;color:#DCE5F0}
+.wrap{max-width:1240px;margin:0 auto}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig{position:relative;min-height:380px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:grid;gap:14px}
+.knob label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.knob output{font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+select,button,input[type=number]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}.presets button{font-size:14px;min-height:40px}
+.presets button[aria-pressed=true]{background:var(--blue);color:var(--panel);border-color:var(--blue)}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.read{background:var(--soft);border-radius:10px;padding:10px 12px}
+.read b{display:block;font:700 clamp(22px,3vw,28px)/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+.read.big{grid-column:1/-1}.read.big b{font-size:clamp(28px,4vw,38px)}
+.verdict{border-radius:10px;padding:12px 14px;font-weight:600}
+.ok{background:light-dark(#E3F2EE,#173A36);color:var(--teal)}.bad{background:light-dark(#F8E3E1,#3D1F1E);color:var(--warn)}.mid{background:light-dark(#FBEBDC,#3A2A18);color:var(--orange)}
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tasks .card p{margin:8px 0 0}.tasks ol{margin:8px 0 0;padding-left:20px}
+.step{font-size:13px;font-weight:700;color:var(--orange);text-transform:none}
+.note{font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+footer{font-size:14px;color:var(--mute)}
+svg text{font-family:Inter,sans-serif}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.tasks{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+
+<style>.svgbox svg{width:100%;height:auto;display:block}.run{display:flex;gap:8px;flex-wrap:wrap}</style></head><body>
+<header class="band top"><div class="wrap"><p class="tag">ENGR 220 Engineering Materials · Live simulation · S18, S21</p><h1>Ultrasonic flaw detector</h1><p class="lead">A 5 MHz probe sends short sound pulses into a plate and listens for echoes. Slide the probe along the plate: the A-scan shows each echo's arrival time, and the B-scan builds a picture of the cross-section. Find the hidden flaw, measure its depth and length, and compare with the true values.</p></div></header>
+<main class="band"><div class="wrap main">
+<div class="card"><h2>Plate and probe</h2><div id="pic" class="svgbox"></div><div id="ascan" class="svgbox" style="margin-top:8px"></div><div id="bscan" class="svgbox" style="margin-top:8px"></div></div>
+<div class="ctrl"><div class="card ctrl"><h2>Set up</h2><div class="presets" id="mats"></div>
+<div class="knob"><label for="x">Probe position <output id="xo"></output></label><input id="x" type="range" min="0" max="300" step="1" value="40"></div>
+<div class="knob"><label for="gain">Gain <output id="go2"></output></label><input id="gain" type="range" min="0" max="40" step="1" value="20"></div>
+<div class="run"><button type="button" id="scan">Auto-scan the plate</button><button type="button" id="newf">New hidden flaw</button><button type="button" id="show">Reveal the flaw</button></div></div>
+<div class="card"><h2>Readings</h2><div class="reads" id="reads"></div><p class="note" id="msg" style="margin:10px 0 0"></p></div></div></div></main>
+<section class="band" style="padding-top:0"><div class="wrap tasks">
+<div class="card"><p class="step">Predict</p><h3>Guess first</h3><p>The back-wall echo of a 50 mm steel plate arrives at 16.9 µs. A flaw echo arrives at 8.4 µs. How deep is the flaw?</p></div>
+<div class="card"><p class="step">Explore</p><h3>Find out</h3><ol><li>Steel plate: slide the probe until a flaw echo appears. Read its time and compute depth = c·t/2.</li><li>Auto-scan to build the B-scan. Estimate the flaw's length by where the echo drops to half height.</li><li>Try cast iron: why is the signal so much noisier?</li></ol></div>
+<div class="card"><p class="step">Explain</p><h3>One sentence each</h3><p>Why do we halve c·t? Why can a crack lying parallel to the beam be missed?</p></div>
+</div></section>
+<footer class="band"><div class="wrap">Signal model. Pulse-echo with a 5 MHz, two-cycle Gaussian pulse; echo time t = 2d/c with longitudinal sound speeds c = 5920 m/s (steel), 6320 m/s (aluminum), about 4600 m/s (gray cast iron); attenuation grows with depth and is much higher in cast iron (graphite flakes scatter sound). The flaw is a planar reflector parallel to the surface, with a beam about 10 mm wide, so its echo rises and falls as the probe passes over it; it partly shadows the back wall. Random electronic and grain noise is added. Depth error is from reading time, not from c, which is taken as known.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color||'#888';};
+const C=()=>({ink:css('--ink'),mute:css('--mute'),line:css('--line'),blue:css('--blue'),org:css('--orange'),teal:css('--teal'),warn:css('--warn'),soft:css('--soft'),panel:css('--panel')});
+const fmt=(v,d=0)=>Number.isFinite(v)?v.toFixed(d):'…';
+const reads=(id,R)=>{$(id).innerHTML=R.map(r=>`<div class="read${r[2]?' big':''}"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');};
+function axes(o){ // o: {W,H,ml,mr,mt,mb,xmin,xmax,ymin,ymax,xlog,ylog,xl,yl,xt,yt,xf,yf}
+  const c=C(); const lx=v=>o.xlog?Math.log10(v):v, ly=v=>o.ylog?Math.log10(v):v;
+  const X=v=>o.ml+(lx(v)-lx(o.xmin))/(lx(o.xmax)-lx(o.xmin))*(o.W-o.ml-o.mr), Y=v=>o.H-o.mb-(ly(v)-ly(o.ymin))/(ly(o.ymax)-ly(o.ymin))*(o.H-o.mt-o.mb);
+  let s=`<svg viewBox="0 0 ${o.W} ${o.H}" role="img" aria-label="${o.aria||'chart'}">`;
+  for(const v of o.yt){s+=`<line x1="${o.ml}" x2="${o.W-o.mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c.line}"/><text x="${o.ml-6}" y="${Y(v)+6}" font-size="17" fill="${c.mute}" text-anchor="end">${(o.yf||String)(v)}</text>`;}
+  for(const v of o.xt){s+=`<text x="${X(v)}" y="${o.H-o.mb+24}" font-size="17" fill="${c.mute}" text-anchor="middle">${(o.xf||String)(v)}</text>`;}
+  s+=`<text x="${(o.ml+o.W-o.mr)/2}" y="${o.H-8}" font-size="18" fill="${c.ink}" text-anchor="middle">${o.xl}</text><text transform="translate(18 ${(o.H-o.mb+o.mt)/2}) rotate(-90)" font-size="18" fill="${c.ink}" text-anchor="middle">${o.yl}</text>`;
+  return {s,X,Y,c}; }
+const sup=n=>String(n).split('').map(ch=>'⁰¹²³⁴⁵⁶⁷⁸⁹⁻'['0123456789-'.indexOf(ch)]).join('');
+const pow10=v=>'10'+sup(Math.round(Math.log10(v)));
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const M={steel:['Steel plate, 50 mm',5920,50,0.004,0.02],al:['Aluminum plate, 40 mm',6320,40,0.002,0.015],ci:['Gray cast iron, 50 mm',4600,50,0.03,0.12]};
+let mat='steel',flaw=null,show=false,bmap=[],auto=false;
+function newFlaw(){const T=M[mat][2];flaw={x0:60+Math.random()*150,len:10+Math.random()*30,d:T*(0.25+Math.random()*0.5)};bmap=new Array(301).fill(null);show=false;}
+function overlap(x){const bw=10;const a=Math.max(x-bw/2,flaw.x0),b=Math.min(x+bw/2,flaw.x0+flaw.len);return Math.max(0,b-a)/bw;}
+function ascan(x){const m=M[mat],c=m[1],T=m[2];const N=600,tmax=2*T/c*1e3*1.25; // microseconds
+ const tf=2*flaw.d/c*1e3, tb=2*T/c*1e3; const f=5, g=Math.pow(10,(+$('gain').value-20)/20);const ov=overlap(x);const out=[];
+ for(let i=0;i<N;i++){const t=tmax*i/N;let y=0;const pulse=(t0,A)=>A*Math.exp(-Math.pow((t-t0)*f*1.2,2))*Math.cos(2*Math.PI*f*(t-t0));
+  y+=pulse(0.15,1.0);y+=pulse(tf,0.8*ov*Math.exp(-m[3]*flaw.d*2));y+=pulse(tb,0.7*(1-0.8*ov)*Math.exp(-m[3]*T*2));y+=m[4]*gauss()*(t/tmax+0.3);out.push([t,Math.max(-1,Math.min(1,y*g))]);}
+ return {out,tmax,tf,tb,ov};}
+function draw(){const c=C(),m=M[mat],x=+$('x').value,T=m[2];if(auto){const nx=Math.min(300,x+1);$('x').value=nx;$('xo').textContent=nx+' mm';if(nx>=300)auto=false;}
+ const A=ascan(+$('x').value);const W=900,H=200,sx=2.6,sy=2.2,x0=60,y0=40;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Plate and probe"><rect x="${x0}" y="${y0}" width="${300*sx}" height="${T*sy}" fill="#B9C2CC" stroke="${c.ink}"/>`;
+ if(show)s+=`<rect x="${x0+flaw.x0*sx}" y="${y0+flaw.d*sy-2}" width="${flaw.len*sx}" height="4" fill="${c.warn}"/>`;
+ const px=x0+(+$('x').value)*sx;s+=`<rect x="${px-14}" y="${y0-26}" width="28" height="24" rx="4" fill="#13233A"/><path d="M ${px-13} ${y0} L ${px-13} ${y0+T*sy} M ${px+13} ${y0} L ${px+13} ${y0+T*sy}" stroke="${c.blue}" stroke-dasharray="3 4"/>`;
+ s+=`<text x="${x0}" y="${y0+T*sy+22}" font-size="16" fill="${c.mute}">${m[0]} · scan length 300 mm${show?` · flaw at ${flaw.d.toFixed(1)} mm depth, ${flaw.len.toFixed(1)} mm long`:''}</text></svg>`;$('pic').innerHTML=s;
+ const o={W:900,H:240,ml:70,mr:20,mt:12,mb:52,xmin:0,xmax:A.tmax,ymin:-1,ymax:1,xl:'Time (µs)',yl:'Amplitude',xt:[0,0.25,0.5,0.75,1].map(f=>f*A.tmax),xf:v=>v.toFixed(1),yt:[-1,0,1]};const P=axes(o);
+ $('ascan').innerHTML=P.s+`<polyline points="${A.out.map(q=>P.X(q[0])+','+P.Y(q[1])).join(' ')}" fill="none" stroke="${c.blue}" stroke-width="1.6"/></svg>`;
+ // B-scan
+ const xi=+$('x').value;bmap[xi]=A.out.map(q=>Math.abs(q[1]));const BW=900,BH=200,bl=70,br=20;let b=`<svg viewBox="0 0 ${BW} ${BH}" role="img" aria-label="B-scan"><rect x="${bl}" y="10" width="${BW-bl-br}" height="${BH-50}" fill="${c.soft}"/>`;
+ for(let k=0;k<=300;k++){const col=bmap[k];if(!col)continue;for(let j=0;j<col.length;j+=6){const v=Math.min(1,col.slice(j,j+6).reduce((a,z)=>Math.max(a,z),0));if(v<0.12)continue;b+=`<rect x="${bl+k*(BW-bl-br)/301}" y="${10+j/col.length*(BH-50)}" width="${(BW-bl-br)/301+0.6}" height="${(BH-50)/col.length*6+0.6}" fill="${c.ink}" opacity="${v}"/>`;}}
+ b+=`<text x="${(bl+BW-br)/2}" y="${BH-12}" font-size="17" fill="${c.ink}" text-anchor="middle">B-scan: probe position 0–300 mm (across) × time (down)</text></svg>`;$('bscan').innerHTML=b;
+ const dEst=A.ov>0.05?m[1]*A.tf/2/1e3:NaN;
+ reads('reads',[[A.tb.toFixed(2)+' µs','Back-wall echo time'],[A.ov>0.05?A.tf.toFixed(2)+' µs':'none here','Flaw echo time'],[Number.isFinite(dEst)?dEst.toFixed(1)+' mm':'…','Depth = c·t/2'],[show?flaw.d.toFixed(1)+' mm':'hidden','True flaw depth'],[(m[1]).toString()+' m/s','Sound speed c'],[show?flaw.x0.toFixed(0)+'–'+(flaw.x0+flaw.len).toFixed(0)+' mm':'hidden','True flaw position']]);
+ $('msg').innerHTML='Round trip: the sound goes down and comes back, so depth = c·t/2. The beam is about 10 mm wide: the echo is full height only when the whole beam is over the flaw.';}
+function loop(){draw();requestAnimationFrame(loop);}
+$('mats').innerHTML=Object.entries(M).map(([k,v])=>`<button type="button" data-k="${k}">${v[0]}</button>`).join('');
+const marks=()=>document.querySelectorAll('#mats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===mat));
+document.querySelectorAll('#mats button').forEach(b=>b.onclick=()=>{mat=b.dataset.k;newFlaw();marks();});
+const shx=()=>$('xo').textContent=$('x').value+' mm',shg=()=>$('go2').textContent=$('gain').value+' dB';shx();shg();$('x').oninput=shx;$('gain').oninput=shg;
+$('scan').onclick=()=>{$('x').value=0;bmap=new Array(301).fill(null);auto=true;};$('newf').onclick=newFlaw;$('show').onclick=()=>{show=!show;};
+const q=new URLSearchParams(location.search);if(q.get('mat')&&M[q.get('mat')])mat=q.get('mat');marks();newFlaw();if(q.get('seed')){flaw={x0:120,len:25,d:20};}
+window.labState=()=>({mat,flaw});loop();
+
+}
+</script></body></html>
