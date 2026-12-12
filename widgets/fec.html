@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iron–carbon diagram and pearlite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precise bench instrument for an engineering-materials class: calm, exact, inviting to poke.
+   IDEA: a lab instrument panel: live picture of the physics, labelled knobs, big readouts.
+   PICTURE: the physics drawn large (diagram, chart or animation) that responds to every knob.
+   COLOUR and TYPE: course deck palette: navy ink, warm paper, blue signal, orange accent; Space Grotesk + Inter.
+   LAYOUT: title band, then picture beside controls and readouts, then guided tasks; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#F7F6F2,#0F1B2D);--panel:light-dark(#FFFFFF,#16263D);--ink:light-dark(#13233A,#E8EDF4);--mute:light-dark(#5D6878,#9FB0C6);--line:light-dark(#D9DEE6,#2A3D58);--blue:light-dark(#1F5FA8,#7FB0EE);--orange:light-dark(#B8621A,#F0A35A);--teal:light-dark(#2E8B7A,#6FD1BE);--warn:light-dark(#A8322A,#FF8A80);--soft:light-dark(#ECF1F8,#1C304C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px)}h2{font-size:22px}h3{font-size:17px}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.top{background:#13233A;color:#F2F1EC;padding-bottom:22px}
+.top .tag{font-size:14px;color:#BFD0E4;margin:0 0 8px}
+.top p.lead{max-width:70ch;margin:10px 0 0;color:#DCE5F0}
+.wrap{max-width:1240px;margin:0 auto}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig{position:relative;min-height:380px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:grid;gap:14px}
+.knob label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.knob output{font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+select,button,input[type=number]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}.presets button{font-size:14px;min-height:40px}
+.presets button[aria-pressed=true]{background:var(--blue);color:var(--panel);border-color:var(--blue)}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.read{background:var(--soft);border-radius:10px;padding:10px 12px}
+.read b{display:block;font:700 clamp(22px,3vw,28px)/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+.read.big{grid-column:1/-1}.read.big b{font-size:clamp(28px,4vw,38px)}
+.verdict{border-radius:10px;padding:12px 14px;font-weight:600}
+.ok{background:light-dark(#E3F2EE,#173A36);color:var(--teal)}.bad{background:light-dark(#F8E3E1,#3D1F1E);color:var(--warn)}.mid{background:light-dark(#FBEBDC,#3A2A18);color:var(--orange)}
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tasks .card p{margin:8px 0 0}.tasks ol{margin:8px 0 0;padding-left:20px}
+.step{font-size:13px;font-weight:700;color:var(--orange);text-transform:none}
+.note{font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+footer{font-size:14px;color:var(--mute)}
+svg text{font-family:Inter,sans-serif}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.tasks{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+
+<style>.svgbox svg{width:100%;height:auto;display:block}.run{display:flex;gap:8px;flex-wrap:wrap}</style></head><body>
+<header class="band top"><div class="wrap"><p class="tag">ENGR 220 Engineering Materials · Live simulation · S25–S27</p><h1>Iron–carbon diagram: cooling a steel into ferrite and pearlite</h1><p class="lead">Choose a carbon content and cool the steel slowly from austenite. Proeutectoid ferrite (or cementite) forms on the austenite grain boundaries between the A<sub>3</sub> (or A<sub>cm</sub>) line and 727 °C; the austenite left at 727 °C has 0.76 wt% C and turns into pearlite colonies. The lever rule sets every fraction you see.</p></div></header>
+<main class="band"><div class="wrap main">
+<div class="card"><h2>Steel corner of the Fe–Fe<sub>3</sub>C diagram</h2><div id="diag" class="svgbox"></div><canvas id="micro" width="720" height="330" style="width:100%;margin-top:10px;border-radius:10px;border:1px solid var(--line)"></canvas></div>
+<div class="ctrl"><div class="card ctrl"><h2>Steel</h2><div class="presets" id="pre"></div>
+<div class="knob"><label for="c">Carbon <output id="co"></output></label><input id="c" type="range" min="0.02" max="2.0" step="0.01" value="0.40"></div>
+<div class="knob"><label for="T">Temperature <output id="To"></output></label><input id="T" type="range" min="600" max="1000" step="1" value="950"></div>
+<div class="run"><button type="button" id="cool">Cool slowly</button><button type="button" id="reset">Reheat to austenite</button></div></div>
+<div class="card"><h2>Phases and microconstituents</h2><div class="reads" id="reads"></div><p class="note" id="msg" style="margin:10px 0 0"></p></div></div></div></main>
+<section class="band" style="padding-top:0"><div class="wrap tasks">
+<div class="card"><p class="step">Predict</p><h3>Guess first</h3><p>A 1040 steel (0.40 wt% C) is cooled slowly to room temperature. Roughly what fraction of it is pearlite? And what fraction is ferrite, counting the ferrite inside the pearlite?</p></div>
+<div class="card"><p class="step">Explore</p><h3>Find out</h3><ol><li>0.40% C: read the fractions just above and just below 727 °C.</li><li>Try 0.20, 0.76 and 1.20% C. Which one is all pearlite? Which one forms cementite on the grain boundaries?</li><li>Find the carbon content that gives 50% pearlite.</li></ol></div>
+<div class="card"><p class="step">Explain</p><h3>One sentence each</h3><p>Why does the austenite left at 727 °C always have 0.76% C, whatever the steel? Why do hypereutectoid steels have brittle grain boundaries?</p></div>
+</div></section>
+<footer class="band"><div class="wrap">Diagram: A<sub>3</sub> from 912 °C at 0% C to 727 °C at 0.76% C; A<sub>cm</sub> from 727 °C at 0.76% to 1147 °C at 2.14% C; maximum carbon in ferrite 0.022%; cementite 6.70% C (Callister and Rethwisch, Fig. 9.24); lines drawn straight. Fractions by the lever rule. The micrograph is a picture, not a phase-field model: austenite grains are a Voronoi tessellation, proeutectoid phase fills the zone nearest the grain boundaries until its area matches the lever-rule fraction, and pearlite colonies take a lamella angle of their own.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color||'#888';};
+const C=()=>({ink:css('--ink'),mute:css('--mute'),line:css('--line'),blue:css('--blue'),org:css('--orange'),teal:css('--teal'),warn:css('--warn'),soft:css('--soft'),panel:css('--panel')});
+const fmt=(v,d=0)=>Number.isFinite(v)?v.toFixed(d):'…';
+const reads=(id,R)=>{$(id).innerHTML=R.map(r=>`<div class="read${r[2]?' big':''}"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');};
+function axes(o){ // o: {W,H,ml,mr,mt,mb,xmin,xmax,ymin,ymax,xlog,ylog,xl,yl,xt,yt,xf,yf}
+  const c=C(); const lx=v=>o.xlog?Math.log10(v):v, ly=v=>o.ylog?Math.log10(v):v;
+  const X=v=>o.ml+(lx(v)-lx(o.xmin))/(lx(o.xmax)-lx(o.xmin))*(o.W-o.ml-o.mr), Y=v=>o.H-o.mb-(ly(v)-ly(o.ymin))/(ly(o.ymax)-ly(o.ymin))*(o.H-o.mt-o.mb);
+  let s=`<svg viewBox="0 0 ${o.W} ${o.H}" role="img" aria-label="${o.aria||'chart'}">`;
+  for(const v of o.yt){s+=`<line x1="${o.ml}" x2="${o.W-o.mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c.line}"/><text x="${o.ml-6}" y="${Y(v)+6}" font-size="17" fill="${c.mute}" text-anchor="end">${(o.yf||String)(v)}</text>`;}
+  for(const v of o.xt){s+=`<text x="${X(v)}" y="${o.H-o.mb+24}" font-size="17" fill="${c.mute}" text-anchor="middle">${(o.xf||String)(v)}</text>`;}
+  s+=`<text x="${(o.ml+o.W-o.mr)/2}" y="${o.H-8}" font-size="18" fill="${c.ink}" text-anchor="middle">${o.xl}</text><text transform="translate(18 ${(o.H-o.mb+o.mt)/2}) rotate(-90)" font-size="18" fill="${c.ink}" text-anchor="middle">${o.yl}</text>`;
+  return {s,X,Y,c}; }
+const sup=n=>String(n).split('').map(ch=>'⁰¹²³⁴⁵⁶⁷⁸⁹⁻'['0123456789-'.indexOf(ch)]).join('');
+const pow10=v=>'10'+sup(Math.round(Math.log10(v)));
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const A3=c=>912-(912-727)*c/0.76, ACM=c=>727+(1147-727)*(c-0.76)/(2.14-0.76);
+const PRE={'1020':0.20,'1040':0.40,'1060':0.60,'1080':0.76,'Hypereutectoid 1.2%':1.20};let cooling=false;
+function state(c,T){
+ if(T>727){ if(c<0.76&&T<A3(c)){const ca=0.022*(912-T)/(912-727),cg=0.76*(912-T)/(912-727);const wa=(cg-c)/(cg-ca);return {ph:[['α ferrite',ca,wa],['γ austenite',cg,1-wa]],pro:wa,proN:'ferrite',pearl:0};}
+  if(c>0.76&&T<ACM(c)){const cg=0.76+(T-727)/(1147-727)*(2.14-0.76);const wc=(c-cg)/(6.70-cg);return {ph:[['γ austenite',cg,1-wc],['Fe₃C cementite',6.70,wc]],pro:wc,proN:'cementite',pearl:0};}
+  return {ph:[['γ austenite',c,1]],pro:0,proN:'',pearl:0};}
+ const pro=c<0.76?Math.max(0,(0.76-c)/(0.76-0.022)):(c-0.76)/(6.70-0.76);const wa=(6.70-c)/(6.70-0.022);
+ return {ph:[['α ferrite (total)',0.022,wa],['Fe₃C cementite (total)',6.70,1-wa]],pro:c<0.022?1:Math.min(1,pro),proN:c<0.76?'ferrite':'cementite',pearl:Math.max(0,1-Math.min(1,pro))};}
+// microstructure grid
+const GW=240,GH=110,NG=18;let seeds=[],gid=new Int16Array(GW*GH),gd=new Float32Array(GW*GH),order=null,ang=[];
+(function(){let s=5;const r=()=>{s=(s*16807)%2147483647;return s/2147483647;};for(let k=0;k<NG;k++){seeds.push([r()*GW,r()*GH]);ang.push(r()*Math.PI);}
+ for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){let b1=1e9,b2=1e9,id=0;for(let k=0;k<NG;k++){const d=Math.hypot(x-seeds[k][0],y-seeds[k][1]);if(d<b1){b2=b1;b1=d;id=k;}else if(d<b2)b2=d;}gid[y*GW+x]=id;gd[y*GW+x]=(b2-b1)/2;}
+ order=Array.from(gd.keys()).sort((a,b)=>gd[a]-gd[b]);})();
+function draw(){const c=C(),c0=+$('c').value;let T=+$('T').value;if(cooling){T=Math.max(600,T-0.5);$('T').value=T;sh();if(T<=600)cooling=false;}
+ const o={W:900,H:430,ml:80,mr:20,mt:16,mb:60,xmin:0,xmax:2.2,ymin:600,ymax:1200,xl:'Carbon (wt%)',yl:'Temperature (°C)',xt:[0,0.4,0.8,1.2,1.6,2.0],yt:[600,700,800,900,1000,1100,1200]};const A=axes(o);let s=A.s;
+ const ln=(p,col=c.ink,w=3,d='')=>`<polyline points="${p.map(q=>A.X(q[0])+','+A.Y(q[1])).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''}/>`;
+ s+=ln([[0,912],[0.76,727]])+ln([[0.76,727],[2.14,1147]])+ln([[0.022,727],[2.2,727]])+ln([[0,912],[0.022,727],[0.008,600]]);
+ s+=`<text x="${A.X(1.0)}" y="${A.Y(960)}" font-size="18" fill="${c.ink}">γ austenite</text><text x="${A.X(0.2)}" y="${A.Y(760)}" font-size="16" fill="${c.mute}">α + γ</text><text x="${A.X(1.6)}" y="${A.Y(860)}" font-size="16" fill="${c.mute}">γ + Fe₃C</text><text x="${A.X(0.85)}" y="${A.Y(660)}" font-size="18" fill="${c.ink}">α + Fe₃C (pearlite + proeutectoid)</text><text x="${A.X(1.25)}" y="${A.Y(740)}" font-size="15" fill="${c.mute}">727 °C, 0.76% C</text>`;
+ const st=state(c0,T);if(st.ph.length===2&&T>727){const xs=st.ph.map(p=>Math.min(2.2,p[1]));s+=`<line x1="${A.X(xs[0])}" x2="${A.X(xs[1])}" y1="${A.Y(T)}" y2="${A.Y(T)}" stroke="${c.org}" stroke-width="3"/>`;}
+ s+=`<circle cx="${A.X(c0)}" cy="${A.Y(T)}" r="8" fill="${c.blue}" stroke="${c.panel}" stroke-width="2"/>`;$('diag').innerHTML=s+'</svg>';
+ // micro
+ const cv=$('micro'),g=cv.getContext('2d'),im=g.createImageData(GW,GH),d=im.data;const npro=Math.round(st.pro*GW*GH);const isPro=new Uint8Array(GW*GH);for(let i=0;i<npro;i++)isPro[order[i]]=1;
+ const proCol=st.proN==='cementite'?[245,245,240]:[232,226,206];
+ for(let i=0;i<GW*GH;i++){const x=i%GW,y=(i/GW)|0;let col;if(gd[i]<0.35)col=[90,90,90];else if(isPro[i])col=proCol;else if(T>727)col=[205,170,140];else{const a=ang[gid[i]];const v=Math.sin((x*Math.cos(a)+y*Math.sin(a))*1.9);col=v>0.55?[60,60,64]:[196,188,170];}d[4*i]=col[0];d[4*i+1]=col[1];d[4*i+2]=col[2];d[4*i+3]=255;}
+ const tmp=document.createElement('canvas');tmp.width=GW;tmp.height=GH;tmp.getContext('2d').putImageData(im,0,0);g.imageSmoothingEnabled=false;g.drawImage(tmp,0,0,720,330);
+ g.fillStyle='rgba(19,35,58,.85)';g.fillRect(0,300,720,30);g.fillStyle='#fff';g.font='16px Inter';g.fillText(T>727?(st.pro>0?`Proeutectoid ${st.proN} on the austenite grain boundaries (tan = austenite)`:'Austenite grains'):`Proeutectoid ${st.proN} ${(100*st.pro).toFixed(0)}% + pearlite colonies ${(100*st.pearl).toFixed(0)}%`,10,321);
+ const R=st.ph.map(p=>[(100*p[2]).toFixed(1)+'%',`${p[0]} at ${p[1].toFixed(p[1]<1?3:2)}% C`]);if(T<=727)R.push([(100*st.pro).toFixed(1)+'%','Proeutectoid '+st.proN],[(100*st.pearl).toFixed(1)+'%','Pearlite']);else R.push([c0<0.76?A3(c0).toFixed(0)+' °C':c0>0.76?ACM(c0).toFixed(0)+' °C':'727 °C',c0<0.76?'A₃ of this steel':c0>0.76?'A_cm of this steel':'Eutectoid']);reads('reads',R);
+ $('msg').innerHTML=T<=727?(c0<0.76?`Pearlite = (C₀ − 0.022)/(0.76 − 0.022) = ${st.pearl.toFixed(3)}`:`Pearlite = (6.70 − C₀)/(6.70 − 0.76) = ${st.pearl.toFixed(3)}`):'Above 727 °C: tie line between the phase boundaries.';}
+function loop(){draw();requestAnimationFrame(loop);}
+$('pre').innerHTML=Object.keys(PRE).map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('');document.querySelectorAll('#pre button').forEach(b=>b.onclick=()=>{$('c').value=PRE[b.dataset.k];$('T').value=950;sh();});
+const sh=()=>{$('co').textContent=(+$('c').value).toFixed(2)+' wt%';$('To').textContent=(+$('T').value).toFixed(0)+' °C';};$('c').oninput=sh;$('T').oninput=sh;
+$('cool').onclick=()=>{cooling=!cooling;$('cool').textContent=cooling?'Pause':'Cool slowly';};$('reset').onclick=()=>{$('T').value=1000;sh();};
+const q=new URLSearchParams(location.search);if(q.get('c'))$('c').value=q.get('c');if(q.get('T'))$('T').value=q.get('T');sh();window.labState=()=>state(+$('c').value,+$('T').value);loop();
+
+}
+</script></body></html>

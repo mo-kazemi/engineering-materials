@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Binary phase diagram and lever rule</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precise bench instrument for an engineering-materials class: calm, exact, inviting to poke.
+   IDEA: a lab instrument panel: live picture of the physics, labelled knobs, big readouts.
+   PICTURE: the physics drawn large (diagram, chart or animation) that responds to every knob.
+   COLOUR and TYPE: course deck palette: navy ink, warm paper, blue signal, orange accent; Space Grotesk + Inter.
+   LAYOUT: title band, then picture beside controls and readouts, then guided tasks; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#F7F6F2,#0F1B2D);--panel:light-dark(#FFFFFF,#16263D);--ink:light-dark(#13233A,#E8EDF4);--mute:light-dark(#5D6878,#9FB0C6);--line:light-dark(#D9DEE6,#2A3D58);--blue:light-dark(#1F5FA8,#7FB0EE);--orange:light-dark(#B8621A,#F0A35A);--teal:light-dark(#2E8B7A,#6FD1BE);--warn:light-dark(#A8322A,#FF8A80);--soft:light-dark(#ECF1F8,#1C304C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px)}h2{font-size:22px}h3{font-size:17px}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.top{background:#13233A;color:#F2F1EC;padding-bottom:22px}
+.top .tag{font-size:14px;color:#BFD0E4;margin:0 0 8px}
+.top p.lead{max-width:70ch;margin:10px 0 0;color:#DCE5F0}
+.wrap{max-width:1240px;margin:0 auto}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig{position:relative;min-height:380px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:grid;gap:14px}
+.knob label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.knob output{font-variant-numeric:tabular-nums;color:var(--blue);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+select,button,input[type=number]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}.presets button{font-size:14px;min-height:40px}
+.presets button[aria-pressed=true]{background:var(--blue);color:var(--panel);border-color:var(--blue)}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.read{background:var(--soft);border-radius:10px;padding:10px 12px}
+.read b{display:block;font:700 clamp(22px,3vw,28px)/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+.read.big{grid-column:1/-1}.read.big b{font-size:clamp(28px,4vw,38px)}
+.verdict{border-radius:10px;padding:12px 14px;font-weight:600}
+.ok{background:light-dark(#E3F2EE,#173A36);color:var(--teal)}.bad{background:light-dark(#F8E3E1,#3D1F1E);color:var(--warn)}.mid{background:light-dark(#FBEBDC,#3A2A18);color:var(--orange)}
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tasks .card p{margin:8px 0 0}.tasks ol{margin:8px 0 0;padding-left:20px}
+.step{font-size:13px;font-weight:700;color:var(--orange);text-transform:none}
+.note{font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+footer{font-size:14px;color:var(--mute)}
+svg text{font-family:Inter,sans-serif}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.tasks{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+
+<style>.svgbox svg{width:100%;height:auto;display:block}.run{display:flex;gap:8px;flex-wrap:wrap}</style></head><body>
+<header class="band top"><div class="wrap"><p class="tag">ENGR 220 Engineering Materials · Live simulation · S22–S24, S33</p><h1>Binary phase diagram, lever rule and cooling microstructure</h1><p class="lead">Pick an alloy, set its composition and cool it. The tie line and lever rule tell you which phases are present, what they contain and how much of each there is. The microstructure grows as you cool: grains of solid in Cu–Ni, primary crystals plus eutectic in Pb–Sn solder. Compare slow, equilibrium cooling with fast, Scheil cooling.</p></div></header>
+<main class="band"><div class="wrap main">
+<div class="card"><h2 id="dtitle">Phase diagram</h2><div id="diag" class="svgbox"></div><div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px"><canvas id="micro" width="360" height="300" style="width:100%;border-radius:10px;border:1px solid var(--line)"></canvas><div id="fs" class="svgbox"></div></div><div class="legend"><span><i style="background:var(--blue)"></i>Lever rule (slow cooling)</span><span><i style="background:var(--orange)"></i>Scheil (fast cooling, no diffusion in the solid)</span></div></div>
+<div class="ctrl"><div class="card ctrl"><h2>Alloy</h2><div class="presets" id="sys"></div>
+<div class="knob"><label for="c">Composition <output id="co"></output></label><input id="c" type="range" min="0" max="100" step="0.5" value="35"></div>
+<div class="knob"><label for="T">Temperature <output id="To"></output></label><input id="T" type="range" min="0" max="1500" step="1" value="1300"></div>
+<div class="run"><button type="button" id="cool">Cool slowly</button><button type="button" id="reset">Back to liquid</button></div></div>
+<div class="card"><h2>Lever rule</h2><div class="reads" id="reads"></div><p class="note" id="msg" style="margin:10px 0 0"></p></div></div></div></main>
+<section class="band" style="padding-top:0"><div class="wrap tasks">
+<div class="card"><p class="step">Predict</p><h3>Guess first</h3><p>A 35 wt% Ni copper–nickel alloy at 1250 °C is halfway between its liquidus and solidus. Is it about half solid? Which phase holds more nickel?</p></div>
+<div class="card"><p class="step">Explore</p><h3>Find out</h3><ol><li>Cu–Ni, 35 wt% Ni: read the tie-line compositions and fractions at 1250 °C. Cool slowly and watch the grains.</li><li>Pb–Sn, 40 wt% Sn: cool to just above and just below 183 °C. How much is primary α? How much eutectic?</li><li>Pb–Sn at 61.9 wt% Sn: what happens at 183 °C?</li></ol></div>
+<div class="card"><p class="step">Explain</p><h3>One sentence each</h3><p>Why does the lever rule use the opposite arm? Why does the eutectic alloy melt at one temperature, while other alloys melt over a range?</p></div>
+</div></section>
+<footer class="band"><div class="wrap">Diagram models. Cu–Ni: isomorphous lens; liquidus and solidus are quadratics through the melting points (Cu 1085 °C, Ni 1455 °C) and the 1250 °C tie line of the standard diagram (liquid 31.5, solid 42.5 wt% Ni). Pb–Sn: Pb melts at 327 °C, Sn at 232 °C; eutectic 183 °C at 61.9 wt% Sn; maximum solubility 18.3 wt% Sn in α and 97.8 wt% Sn in β; liquidus and solidus drawn as straight segments; solvus curves through 11 and 99 wt% Sn at 150 °C (Callister's worked example) and about 2 and 100 wt% Sn at 0 °C. Lever rule: W<sub>α</sub> = (C<sub>0</sub> − C<sub>L</sub>)/(C<sub>α</sub> − C<sub>L</sub>). Scheil: d f<sub>s</sub> = (1 − f<sub>s</sub>) dC<sub>L</sub>/(C<sub>L</sub> − C<sub>S</sub>), integrated along the liquidus (no diffusion in the solid, full mixing in the liquid). The microstructure drawing is a stochastic picture whose phase fractions follow the lever rule.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color||'#888';};
+const C=()=>({ink:css('--ink'),mute:css('--mute'),line:css('--line'),blue:css('--blue'),org:css('--orange'),teal:css('--teal'),warn:css('--warn'),soft:css('--soft'),panel:css('--panel')});
+const fmt=(v,d=0)=>Number.isFinite(v)?v.toFixed(d):'…';
+const reads=(id,R)=>{$(id).innerHTML=R.map(r=>`<div class="read${r[2]?' big':''}"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');};
+function axes(o){ // o: {W,H,ml,mr,mt,mb,xmin,xmax,ymin,ymax,xlog,ylog,xl,yl,xt,yt,xf,yf}
+  const c=C(); const lx=v=>o.xlog?Math.log10(v):v, ly=v=>o.ylog?Math.log10(v):v;
+  const X=v=>o.ml+(lx(v)-lx(o.xmin))/(lx(o.xmax)-lx(o.xmin))*(o.W-o.ml-o.mr), Y=v=>o.H-o.mb-(ly(v)-ly(o.ymin))/(ly(o.ymax)-ly(o.ymin))*(o.H-o.mt-o.mb);
+  let s=`<svg viewBox="0 0 ${o.W} ${o.H}" role="img" aria-label="${o.aria||'chart'}">`;
+  for(const v of o.yt){s+=`<line x1="${o.ml}" x2="${o.W-o.mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c.line}"/><text x="${o.ml-6}" y="${Y(v)+6}" font-size="17" fill="${c.mute}" text-anchor="end">${(o.yf||String)(v)}</text>`;}
+  for(const v of o.xt){s+=`<text x="${X(v)}" y="${o.H-o.mb+24}" font-size="17" fill="${c.mute}" text-anchor="middle">${(o.xf||String)(v)}</text>`;}
+  s+=`<text x="${(o.ml+o.W-o.mr)/2}" y="${o.H-8}" font-size="18" fill="${c.ink}" text-anchor="middle">${o.xl}</text><text transform="translate(18 ${(o.H-o.mb+o.mt)/2}) rotate(-90)" font-size="18" fill="${c.ink}" text-anchor="middle">${o.yl}</text>`;
+  return {s,X,Y,c}; }
+const sup=n=>String(n).split('').map(ch=>'⁰¹²³⁴⁵⁶⁷⁸⁹⁻'['0123456789-'.indexOf(ch)]).join('');
+const pow10=v=>'10'+sup(Math.round(Math.log10(v)));
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+// quadratic through 3 points
+function quad(p){const[[x1,y1],[x2,y2],[x3,y3]]=p;const d=(x1-x2)*(x1-x3)*(x2-x3);const A=(x3*(y2-y1)+x2*(y1-y3)+x1*(y3-y2))/d,Bq=(x3*x3*(y1-y2)+x2*x2*(y3-y1)+x1*x1*(y2-y3))/d,Cq=(x2*x3*(x2-x3)*y1+x3*x1*(x3-x1)*y2+x1*x2*(x1-x2)*y3)/d;return {f:x=>A*x*x+Bq*x+Cq,inv:T=>{const a=A,b=Bq,c=Cq-T;const r=(-b+Math.sqrt(b*b-4*a*c))/(2*a),r2=(-b-Math.sqrt(b*b-4*a*c))/(2*a);return [r,r2].find(v=>v>=-1e-6&&v<=100+1e-6);}};}
+const LIQ=quad([[0,1085],[31.5,1250],[100,1455]]),SOL=quad([[0,1085],[42.5,1250],[100,1455]]);
+const SYS={cuni:{name:'Copper–nickel',unit:'wt% Ni',Tmin:1000,Tmax:1500,c0:35,T0:1300},pbsn:{name:'Lead–tin solder',unit:'wt% Sn',Tmin:0,Tmax:350,c0:40,T0:300}};
+let sys='cuni',cooling=false,seed=1;
+function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+// Pb-Sn geometry
+const E={T:183,c:61.9,a:18.3,b:97.8};
+const liqA=c=>327-(327-183)*c/61.9, liqB=c=>232-(232-183)*(100-c)/(100-61.9);
+const solA=c=>327-(327-183)*c/18.3, solB=c=>232-(232-183)*(100-c)/(100-97.8);
+const solvA=T=>2+16.3*Math.pow(Math.max(0,T)/183,2.99), solvB=T=>100-2.2*Math.pow(Math.max(0,T)/183,3.97);
+function state(c,T){ // returns {phases:[{n,c,w}]}
+ if(sys==='cuni'){const cl=LIQ.inv(T),cs=SOL.inv(T);if(T>=LIQ.f(c))return [{n:'Liquid',c,w:1}];if(T<=SOL.f(c))return [{n:'α (solid)',c,w:1}];const wa=(c-cl)/(cs-cl);return [{n:'Liquid',c:cl,w:1-wa},{n:'α (solid)',c:cs,w:wa}];}
+ if(T>=183){ if(c<=61.9){ if(T>=liqA(c))return [{n:'Liquid',c,w:1}]; const cl=61.9*(327-T)/(327-183),ca=18.3*(327-T)/(327-183); if(c<=ca)return [{n:'α',c,w:1}]; const wa=(cl-c)/(cl-ca);return [{n:'Liquid',c:cl,w:1-wa},{n:'α',c:ca,w:wa}];}
+  else { if(T>=liqB(c))return [{n:'Liquid',c,w:1}]; const cl=100-(100-61.9)*(232-T)/(232-183),cb=100-(100-97.8)*(232-T)/(232-183); if(c>=cb)return [{n:'β',c,w:1}]; const wb=(c-cl)/(cb-cl);return [{n:'Liquid',c:cl,w:1-wb},{n:'β',c:cb,w:wb}];}}
+ const ca=solvA(T),cb=solvB(T); if(c<=ca)return [{n:'α',c,w:1}]; if(c>=cb)return [{n:'β',c,w:1}]; const wa=(cb-c)/(cb-ca);return [{n:'α',c:ca,w:wa},{n:'β',c:cb,w:1-wa}];}
+function primaryFrac(c){ // just above eutectic: fraction primary α or β
+ if(c<E.a||c>E.b)return null; if(c<=61.9)return (61.9-c)/(61.9-18.3); return (c-61.9)/(97.8-61.9);}
+function scheil(c){ // returns array [T,fs] for cuni
+ const out=[];let fs=0;let T=LIQ.f(c);out.push([T,0]);let clPrev=c;for(let k=0;k<400&&fs<0.999;k++){T-=1;const cl=LIQ.inv(T),cs=SOL.inv(T);if(cl===undefined||cs===undefined)break;fs+= (1-fs)*(clPrev-cl)/Math.max(1e-6,cs-cl);fs=Math.min(1,fs);clPrev=cl;out.push([T,fs]);}return out;}
+function lever(c){const out=[];const TL=LIQ.f(c),TS=SOL.f(c);for(let T=TL;T>=TS-1;T-=1){const st=state(c,T);const s=st.find(p=>p.n.startsWith('α'));out.push([T,s?s.w:0]);}return out;}
+function draw(){const c=C(),S=SYS[sys],c0=+$('c').value;let T=+$('T').value;if(cooling){T=Math.max(S.Tmin,T-(sys==='cuni'?0.6:0.25));$('T').value=T;$('To').textContent=T.toFixed(0)+' °C';if(T<=S.Tmin+1)cooling=false;}
+ const o={W:900,H:440,ml:80,mr:20,mt:16,mb:60,xmin:0,xmax:100,ymin:S.Tmin,ymax:S.Tmax,xl:'Composition ('+S.unit+')',yl:'Temperature (°C)',xt:[0,20,40,60,80,100],yt:sys==='cuni'?[1000,1100,1200,1300,1400,1500]:[0,50,100,150,200,250,300,350]};const A=axes(o);let s=A.s;
+ const line=(pts,col,w=3)=>`<polyline points="${pts.map(p=>A.X(p[0])+','+A.Y(p[1])).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}"/>`;
+ if(sys==='cuni'){const L=[],Sx=[];for(let x=0;x<=100;x+=1){L.push([x,LIQ.f(x)]);Sx.push([x,SOL.f(x)]);}s+=line(L,c.ink)+line(Sx,c.ink);s+=`<text x="${A.X(15)}" y="${A.Y(1420)}" font-size="18" fill="${c.ink}">Liquid</text><text x="${A.X(70)}" y="${A.Y(1150)}" font-size="18" fill="${c.ink}">α (FCC solid solution)</text><text x="${A.X(52)}" y="${A.Y(1330)}" font-size="17" fill="${c.mute}">α + L</text>`;}
+ else{s+=line([[0,327],[61.9,183],[100,232]],c.ink)+line([[0,327],[18.3,183],[97.8,183],[100,232]],c.ink)+line(Array.from({length:19},(_,i)=>[solvA(183*i/18),183*i/18]),c.ink)+line(Array.from({length:19},(_,i)=>[solvB(183*i/18),183*i/18]),c.ink);s+=`<text x="${A.X(35)}" y="${A.Y(300)}" font-size="18" fill="${c.ink}">Liquid</text><text x="${A.X(1)}" y="${A.Y(120)}" font-size="17" fill="${c.ink}">α</text><text x="${A.X(45)}" y="${A.Y(100)}" font-size="18" fill="${c.ink}">α + β</text><text x="${A.X(25)}" y="${A.Y(230)}" font-size="16" fill="${c.mute}">α + L</text><text x="${A.X(72)}" y="${A.Y(205)}" font-size="16" fill="${c.mute}">β + L</text><text x="${A.X(63)}" y="${A.Y(165)}" font-size="15" fill="${c.mute}">eutectic 183 °C, 61.9%</text>`;}
+ const st=state(c0,T);if(st.length===2){s+=`<line x1="${A.X(st[0].c)}" x2="${A.X(st[1].c)}" y1="${A.Y(T)}" y2="${A.Y(T)}" stroke="${c.org}" stroke-width="3"/>`;for(const p of st)s+=`<circle cx="${A.X(p.c)}" cy="${A.Y(T)}" r="6" fill="${c.org}"/>`;}
+ s+=`<circle cx="${A.X(c0)}" cy="${A.Y(T)}" r="8" fill="${c.blue}" stroke="${c.panel}" stroke-width="2"/>`;$('diag').innerHTML=s+'</svg>';
+ // microstructure
+ const cv=$('micro'),g=cv.getContext('2d');g.fillStyle='#E7EEF7';g.fillRect(0,0,360,300);seed=7;
+ const nuc=[];for(let k=0;k<26;k++)nuc.push([rnd()*360,rnd()*300]);
+ let solidFrac=0;if(sys==='cuni'){const a=st.find(p=>p.n.startsWith('α'));solidFrac=a?a.w:0;}else{const liq=st.find(p=>p.n==='Liquid');solidFrac=liq?1-liq.w:1;}
+ const rFor=f=>f<=0?0:Math.sqrt(-Math.log(Math.max(1e-6,1-Math.min(0.995,f)))*360*300/(26*Math.PI));
+ let pf=solidFrac,col=sys==='cuni'?'#B9895A':'#6F8FB8';
+ if(sys==='pbsn'&&T<183&&c0>E.a&&c0<E.b){pf=primaryFrac(c0);g.fillStyle='#D9DDE3';g.fillRect(0,0,360,300);g.strokeStyle='#3C4450';g.lineWidth=3;for(let x=-320;x<700;x+=9){g.beginPath();g.moveTo(x,0);g.lineTo(x+160,300);g.stroke();}col=c0<=61.9?'#6F8FB8':'#C9A86A';}
+ else if(sys==='pbsn'&&T>=183){const p=st.find(q=>q.n!=='Liquid'&&q.w<1);pf=p?p.w:(st[0].n==='Liquid'?0:1);col=(st.find(q=>q.n==='β'))?'#C9A86A':'#6F8FB8';}
+ else if(sys==='pbsn'){pf=1;col=c0>=E.b?'#C9A86A':'#6F8FB8';}
+ const rr=rFor(pf);seed=11;for(const [x,y] of nuc){g.beginPath();g.arc(x,y,rr*(0.85+0.3*rnd()),0,2*Math.PI);g.fillStyle=col;g.fill();}
+ g.fillStyle='rgba(19,35,58,.85)';g.fillRect(0,272,360,28);g.fillStyle='#fff';g.font='15px Inter';
+ g.fillText(sys==='cuni'?(pf<=0?'All liquid':pf>=1?'All α grains':'α crystals (brown) growing in liquid'):(T>=183?(pf<=0?'All liquid':'Primary crystals in liquid'):(c0>E.a&&c0<E.b?'Primary crystals + eutectic lamellae':'Single phase')),10,291);
+
+ // fs plot
+ if(sys==='cuni'){const lv=lever(c0),sc=scheil(c0);const o2={W:440,H:300,ml:70,mr:12,mt:10,mb:50,xmin:0,xmax:1,ymin:SOL.f(c0)-60,ymax:LIQ.f(c0)+10,xl:'Fraction solid',yl:'T (°C)',xt:[0,0.5,1],yt:[Math.round(SOL.f(c0)-60),Math.round(LIQ.f(c0))]};const B=axes(o2);let f=B.s;f+=`<polyline points="${lv.map(p=>B.X(p[1])+','+B.Y(p[0])).join(' ')}" fill="none" stroke="${c.blue}" stroke-width="3"/><polyline points="${sc.filter(p=>p[0]>=o2.ymin).map(p=>B.X(p[1])+','+B.Y(p[0])).join(' ')}" fill="none" stroke="${c.org}" stroke-width="3" stroke-dasharray="7 5"/>`;$('fs').innerHTML=f+'</svg>';}
+ else $('fs').innerHTML=`<p class="note" style="padding:12px">Just above 183 °C: primary ${c0<=61.9?'α':'β'} = ${primaryFrac(c0)!==null?(100*primaryFrac(c0)).toFixed(0)+'%':'—'}; the rest of the liquid (eutectic composition) turns into eutectic α + β lamellae at 183 °C.</p>`;
+ reads('reads',st.map(p=>[`${(100*p.w).toFixed(1)}%`,`${p.n} at ${p.c.toFixed(1)} ${S.unit}`]).concat(sys==='cuni'?[[LIQ.f(c0).toFixed(0)+' °C','Liquidus of this alloy'],[SOL.f(c0).toFixed(0)+' °C','Solidus of this alloy']]:[[primaryFrac(c0)!==null?(100*primaryFrac(c0)).toFixed(1)+'%':'—','Primary phase just above 183 °C']]));
+ $('msg').innerHTML=st.length===2?`Lever rule: W = opposite arm ÷ whole tie line. ${st[1].n}: (${c0.toFixed(1)} − ${st[0].c.toFixed(1)}) ÷ (${st[1].c.toFixed(1)} − ${st[0].c.toFixed(1)}) = ${st[1].w.toFixed(3)}`:'One phase: its composition is the alloy composition.';}
+function loop(){draw();requestAnimationFrame(loop);}
+$('sys').innerHTML=Object.entries(SYS).map(([k,v])=>`<button type="button" data-k="${k}">${v.name}</button>`).join('');
+function setSys(k){sys=k;const S=SYS[k];$('T').min=S.Tmin;$('T').max=S.Tmax;$('T').value=S.T0;$('c').value=S.c0;document.querySelectorAll('#sys button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('dtitle').textContent=S.name+' phase diagram';document.querySelector('.legend').style.display=k==='cuni'?'':'none';sh();}
+document.querySelectorAll('#sys button').forEach(b=>b.onclick=()=>setSys(b.dataset.k));
+const sh=()=>{$('co').textContent=(+$('c').value).toFixed(1)+' '+SYS[sys].unit;$('To').textContent=$('T').value+' °C';};$('c').oninput=sh;$('T').oninput=sh;
+$('cool').onclick=()=>{cooling=!cooling;$('cool').textContent=cooling?'Pause':'Cool slowly';};$('reset').onclick=()=>{$('T').value=SYS[sys].Tmax-10;sh();};
+const q=new URLSearchParams(location.search);setSys(q.get('sys')&&SYS[q.get('sys')]?q.get('sys'):'cuni');if(q.get('c'))$('c').value=q.get('c');if(q.get('T'))$('T').value=q.get('T');sh();
+window.labState=()=>({sys,c:+$('c').value,T:+$('T').value,st:state(+$('c').value,+$('T').value)});loop();
+
+}
+</script></body></html>

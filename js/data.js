@@ -74,6 +74,22 @@ export const COURSE = {
   "ndt": {
    "name": "Ultrasonic flaw detector",
    "file": "widgets/ndt.html"
+  },
+  "phase": {
+   "name": "Binary phase diagram and lever rule",
+   "file": "widgets/phase.html"
+  },
+  "fec": {
+   "name": "Iron–carbon diagram explorer",
+   "file": "widgets/fec.html"
+  },
+  "ttt": {
+   "name": "Cooling-curve and transformation lab",
+   "file": "widgets/ttt.html"
+  },
+  "casting": {
+   "name": "Casting solidification lab",
+   "file": "widgets/casting.html"
   }
  },
  "sessions": [
@@ -1695,6 +1711,890 @@ export const COURSE = {
    ],
    "widget": "galvanic",
    "deck": "slides/week7.pdf#page=8",
+   "quiz": null
+  },
+  {
+   "id": "S22",
+   "week": 8,
+   "day": "Wed",
+   "date": "2027-03-17",
+   "title": "Phase diagrams I: phases, solubility and the isomorphous diagram",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "You stir sugar into iced tea until no more dissolves; crystals sit on the bottom. Then you warm the glass. What happens?",
+     "options": [
+      {
+       "k": "A",
+       "t": "Nothing: the tea is already saturated"
+      },
+      {
+       "k": "B",
+       "t": "More sugar dissolves: solubility rises with temperature"
+      },
+      {
+       "k": "C",
+       "t": "Sugar comes out of solution"
+      },
+      {
+       "k": "D",
+       "t": "The tea becomes two liquids"
+      }
+     ]
+    }
+   ],
+   "exit": "A copper–nickel alloy sits inside the lens of the phase diagram. In one sentence: what does the tie line tell you, and what does it not tell you?",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: sugar in iced tea"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: components, phases, solubility limit, the phase rule"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: how many phases in a glass of ice water?"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 2: the Cu–Ni diagram; liquidus, solidus; reading a point"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: binary phase diagram"
+    ],
+    [
+     9,
+     "active",
+     "Pair problem: a Cu–Ni alloy at 1300 °C"
+    ],
+    [
+     4,
+     "active",
+     "Real world: the US nickel coin; project brief"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "phase",
+   "deck": "slides/week8.pdf#page=2",
+   "quiz": null
+  },
+  {
+   "id": "S23",
+   "week": 8,
+   "day": "Fri",
+   "date": "2027-03-19",
+   "title": "Phase diagrams II: the lever rule, cooling paths and the eutectic",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "A 35 wt% Ni copper–nickel alloy at 1250 °C has liquid with 31.5% Ni and solid with 42.5% Ni. About how much of it is solid?",
+     "options": [
+      {
+       "k": "A",
+       "t": "About a third"
+      },
+      {
+       "k": "B",
+       "t": "About two thirds"
+      },
+      {
+       "k": "C",
+       "t": "About half: it sits between the lines"
+      },
+      {
+       "k": "D",
+       "t": "35%: the same as its nickel content"
+      }
+     ]
+    }
+   ],
+   "exit": "Why does the lever rule use the arm on the opposite side of the tie line?",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: how much is solid?"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: the lever rule; slow cooling through the lens; coring"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: why are castings cored?"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 2: the eutectic diagram; Pb–Sn; three two-phase fields"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: lever rule and solder"
+    ],
+    [
+     9,
+     "active",
+     "Pair problem: 40–60 solder"
+    ],
+    [
+     4,
+     "active",
+     "Real world: lead in plumbing solder"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "phase",
+   "deck": "slides/week8.pdf#page=13",
+   "quiz": null
+  },
+  {
+   "id": "S24",
+   "week": 8,
+   "day": "Mon",
+   "date": "2027-03-22",
+   "title": "Phase diagrams III: eutectic microstructures, invariant reactions and lead-free solder",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "Electronics solder was once 63Sn–37Pb, the eutectic. Why that composition rather than, say, 40Sn–60Pb?",
+     "options": [
+      {
+       "k": "A",
+       "t": "It is the cheapest mix"
+      },
+      {
+       "k": "B",
+       "t": "It melts and freezes at one temperature, the lowest of any Sn–Pb alloy"
+      },
+      {
+       "k": "C",
+       "t": "It is the strongest at room temperature"
+      },
+      {
+       "k": "D",
+       "t": "It has no lead in the β phase"
+      }
+     ]
+    }
+   ],
+   "exit": "Sketch, in words, the microstructure of a 30 wt% Sn solder at room temperature after slow cooling.",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: why eutectic solder?"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 1: hypo- and hypereutectic microstructures; primary phase and eutectic"
+    ],
+    [
+     6,
+     "talk",
+     "Talk 2: eutectoid, peritectic, intermetallics"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: what melts first in a 30Sn joint?"
+    ],
+    [
+     11,
+     "active",
+     "Widget lab: cool four solders"
+    ],
+    [
+     10,
+     "quiz",
+     "Quiz 6 (from HW7)"
+    ],
+    [
+     6,
+     "active",
+     "Real world: RoHS and lead-free solder"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "phase",
+   "deck": "slides/week8.pdf#page=24",
+   "quiz": {
+    "title": "Quiz 6",
+    "graded": true,
+    "covers": "Two problems like HW7 #2 (lever rule in the Cu–Ni lens) and HW7 #3 (primary phase and eutectic in Pb–Sn), with new numbers. Closed book, calculator allowed, 10 minutes; the diagrams are printed on the paper."
+   }
+  },
+  {
+   "id": "S25",
+   "week": 9,
+   "day": "Wed",
+   "date": "2027-03-24",
+   "title": "The iron–carbon diagram: steel and cast iron",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "Pure iron changes crystal structure as it is heated. At room temperature it is BCC ferrite. What is it at 1000 °C?",
+     "options": [
+      {
+       "k": "A",
+       "t": "Still BCC"
+      },
+      {
+       "k": "B",
+       "t": "FCC austenite"
+      },
+      {
+       "k": "C",
+       "t": "HCP"
+      },
+      {
+       "k": "D",
+       "t": "Liquid"
+      }
+     ]
+    }
+   ],
+   "exit": "What makes 0.76 wt% C special in steel?",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: iron at 1000 °C"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: ferrite, austenite, δ-ferrite, cementite; why carbon fits in FCC"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: steel or cast iron?"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 2: the eutectoid reaction γ → α + Fe₃C; pearlite"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: cool a 1040 steel"
+    ],
+    [
+     9,
+     "active",
+     "Pair problem: fractions in 1040"
+    ],
+    [
+     4,
+     "active",
+     "Real world: the scale of steel"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "fec",
+   "deck": "slides/week9.pdf#page=2",
+   "quiz": null
+  },
+  {
+   "id": "S26",
+   "week": 9,
+   "day": "Fri",
+   "date": "2027-03-26",
+   "title": "Steel microstructures: hypo- and hypereutectoid steels, properties and cast irons",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "Two slowly cooled steels: 1020 (0.20% C) and 1080 (0.80% C). Which is stronger and harder, and why?",
+     "options": [
+      {
+       "k": "A",
+       "t": "1020: more ferrite, which is strong"
+      },
+      {
+       "k": "B",
+       "t": "1080: nearly all pearlite, with hard cementite plates"
+      },
+      {
+       "k": "C",
+       "t": "The same: both are mostly ferrite"
+      },
+      {
+       "k": "D",
+       "t": "1020: less brittle cementite"
+      }
+     ]
+    }
+   ],
+   "exit": "Why are hypereutectoid steels rarely used slowly cooled, without further heat treatment?",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: 1020 vs 1080"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: proeutectoid ferrite and cementite; the lever rule twice"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: where does the cementite go?"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 2: properties vs carbon; gray, ductile and white cast iron"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: find the steel"
+    ],
+    [
+     9,
+     "active",
+     "Pair problem: design a steel by its pearlite"
+    ],
+    [
+     4,
+     "active",
+     "Real world: Titanic's steel and rivets"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "fec",
+   "deck": "slides/week9.pdf#page=13",
+   "quiz": null
+  },
+  {
+   "id": "S27",
+   "week": 9,
+   "day": "Mon",
+   "date": "2027-03-29",
+   "title": "Kinetics: nucleation, growth, TTT diagrams and martensite",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "Two identical 1080 steel pins at 850 °C. One is dropped into water, the other left to cool in air. Which is harder afterwards?",
+     "options": [
+      {
+       "k": "A",
+       "t": "The air-cooled one: it had time to form the right phases"
+      },
+      {
+       "k": "B",
+       "t": "The water-quenched one: no time for pearlite, so martensite forms"
+      },
+      {
+       "k": "C",
+       "t": "The same: same composition, same phases"
+      },
+      {
+       "k": "D",
+       "t": "Neither: quenching softens steel"
+      }
+     ]
+    }
+   ],
+   "exit": "Why does martensite form without diffusion, and why does that make it hard?",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: water vs air"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: nucleation and growth; the Avrami equation; the C-curve"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: why is the nose a nose?"
+    ],
+    [
+     6,
+     "talk",
+     "Talk 2: TTT for 1080: coarse and fine pearlite, bainite, martensite"
+    ],
+    [
+     11,
+     "active",
+     "Widget lab: cooling curves and the nose"
+    ],
+    [
+     10,
+     "quiz",
+     "Quiz 7 (from HW8 #1–2)"
+    ],
+    [
+     5,
+     "active",
+     "Real world: the Japanese sword's hamon"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "ttt",
+   "deck": "slides/week9.pdf#page=24",
+   "quiz": {
+    "title": "Quiz 7",
+    "graded": true,
+    "covers": "Two problems like HW8 #1 (proeutectoid phase and pearlite fractions) and HW8 #2 (cooling path of a hypereutectoid steel), with new numbers. Closed book, calculator allowed, 10 minutes."
+   }
+  },
+  {
+   "id": "S28",
+   "week": 10,
+   "day": "Wed",
+   "date": "2027-03-31",
+   "title": "Heat treatment: quenching, tempering and hardenability",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "A 4140 shaft and a 1040 shaft, both 50 mm across, are quenched the same way. Both have 0.40% C. Which is harder at the centre?",
+     "options": [
+      {
+       "k": "A",
+       "t": "1040: more carbon in solution"
+      },
+      {
+       "k": "B",
+       "t": "4140: chromium and molybdenum slow pearlite, so martensite forms deeper"
+      },
+      {
+       "k": "C",
+       "t": "The same: same carbon, same martensite hardness"
+      },
+      {
+       "k": "D",
+       "t": "Neither hardens at the centre"
+      }
+     ]
+    }
+   ],
+   "exit": "Hardness and hardenability: define each in one sentence, and say which one alloying changes.",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: 4140 vs 1040"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: martensite hardness vs carbon; tempering"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: why temper?"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 2: hardenability; the Jominy test; reading a bar"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: Jominy end-quench"
+    ],
+    [
+     9,
+     "active",
+     "Pair problem: will the shaft pass?"
+    ],
+    [
+     4,
+     "active",
+     "Real world: wind-turbine gearbox bearings · Project M1 due"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "ttt",
+   "deck": "slides/week10.pdf#page=35",
+   "quiz": null
+  },
+  {
+   "id": "S29",
+   "week": 10,
+   "day": "Fri",
+   "date": "2027-04-02",
+   "title": "Casting: solidification, grain structure and Chvorinov's rule",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "A cube and a thin plate of the same volume are cast in sand. Which freezes first?",
+     "options": [
+      {
+       "k": "A",
+       "t": "The cube: it is more compact"
+      },
+      {
+       "k": "B",
+       "t": "The plate: more surface per volume to lose heat through"
+      },
+      {
+       "k": "C",
+       "t": "Both together: same volume of metal"
+      },
+      {
+       "k": "D",
+       "t": "It depends only on the pouring temperature"
+      }
+     ]
+    }
+   ],
+   "exit": "Where is the last place to freeze in a casting, and why does that matter?",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: cube or plate?"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 1: nucleation and undercooling; chill, columnar and equiaxed zones"
+    ],
+    [
+     6,
+     "talk",
+     "Talk 2: Chvorinov's rule; shrinkage; risers"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: where would you put the riser?"
+    ],
+    [
+     11,
+     "active",
+     "Widget lab: casting solidification"
+    ],
+    [
+     10,
+     "quiz",
+     "Quiz 8 (from HW8 #3–4)"
+    ],
+    [
+     6,
+     "active",
+     "Real world: the Liberty Bell"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "casting",
+   "deck": "slides/week10.pdf#page=2",
+   "quiz": {
+    "title": "Quiz 8",
+    "graded": true,
+    "covers": "Two problems like HW8 #3 (Avrami kinetics) and HW8 #4 (reading a Jominy curve for a part), with new numbers. Closed book, calculator allowed, 10 minutes."
+   }
+  },
+  {
+   "id": "S30",
+   "week": 10,
+   "day": "Mon",
+   "date": "2027-04-05",
+   "title": "Processing II: forming, welding, powder metallurgy and additive manufacturing",
+   "items": [
+    {
+     "id": "warmup",
+     "type": "mc",
+     "label": "Warm-up poll",
+     "multi": false,
+     "prompt": "A welded steel joint fails beside the weld, not in the weld metal itself. Where most likely, and why?",
+     "options": [
+      {
+       "k": "A",
+       "t": "In the base metal far away: it was never heated"
+      },
+      {
+       "k": "B",
+       "t": "In the heat-affected zone: heating changed its microstructure without melting it"
+      },
+      {
+       "k": "C",
+       "t": "In the filler: it is always weakest"
+      },
+      {
+       "k": "D",
+       "t": "At random: welds fail anywhere"
+      }
+     ]
+    }
+   ],
+   "exit": "Name one thing additive manufacturing can make that casting or machining cannot, and one defect AM parts are prone to.",
+   "plan": [
+    [
+     4,
+     "active",
+     "Warm-up poll: where does a weld fail?"
+    ],
+    [
+     8,
+     "talk",
+     "Talk 1: hot and cold working; forging, rolling, extrusion"
+    ],
+    [
+     2,
+     "active",
+     "Turn and talk: why are wrenches forged?"
+    ],
+    [
+     7,
+     "talk",
+     "Talk 2: welding and the HAZ; powder metallurgy; additive manufacturing"
+    ],
+    [
+     12,
+     "active",
+     "Widget lab: risers and process choice"
+    ],
+    [
+     9,
+     "active",
+     "Pair problem: choose the process"
+    ],
+    [
+     4,
+     "active",
+     "Real world: the LEAP fuel nozzle"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ],
+    [
+     2,
+     "talk",
+     "Summary"
+    ]
+   ],
+   "widget": "casting",
+   "deck": "slides/week10.pdf#page=13",
+   "quiz": null
+  },
+  {
+   "id": "S31",
+   "week": 11,
+   "day": "Wed",
+   "date": "2027-04-07",
+   "title": "Review and problem session (S22–S30)",
+   "items": [],
+   "exit": "Which topic from S22–S30 do you most need to practise before Midterm 2? Name one specific problem type.",
+   "plan": [
+    [
+     5,
+     "talk",
+     "How Midterm 2 works; diagrams provided"
+    ],
+    [
+     15,
+     "active",
+     "Station rotation: four stations, 7 minutes each, part 1"
+    ],
+    [
+     15,
+     "active",
+     "Station rotation, part 2"
+    ],
+    [
+     10,
+     "active",
+     "Worked solutions: one team presents each station"
+    ],
+    [
+     3,
+     "talk",
+     "Last tips"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ]
+   ],
+   "widget": null,
+   "deck": "slides/week11.pdf#page=2",
+   "quiz": null
+  },
+  {
+   "id": "S32",
+   "week": 11,
+   "day": "Fri",
+   "date": "2027-04-09",
+   "title": "Midterm 2 (S22–S30)",
+   "items": [],
+   "exit": "",
+   "plan": [
+    [
+     2,
+     "talk",
+     "Instructions"
+    ],
+    [
+     48,
+     "quiz",
+     "Midterm 2: closed book, diagrams and formula sheet provided, calculator allowed"
+    ]
+   ],
+   "widget": null,
+   "deck": "slides/week11.pdf#page=7",
+   "quiz": null
+  },
+  {
+   "id": "S33",
+   "week": 11,
+   "day": "Mon",
+   "date": "2027-04-12",
+   "title": "Studio C: process design — heat treat a shaft, choose a solder, feed a casting",
+   "items": [],
+   "exit": "Which simulation result most changed your team's first design choice?",
+   "plan": [
+    [
+     3,
+     "talk",
+     "Brief: three design tasks, one per team"
+    ],
+    [
+     30,
+     "active",
+     "Design: requirement, simulation, calculation, decision"
+    ],
+    [
+     10,
+     "active",
+     "Oral checks at the tables"
+    ],
+    [
+     5,
+     "active",
+     "Teams post their decision and one number that justifies it"
+    ],
+    [
+     2,
+     "active",
+     "Exit ticket"
+    ]
+   ],
+   "widget": "ttt",
+   "deck": "slides/week11.pdf#page=8",
    "quiz": null
   }
  ],
